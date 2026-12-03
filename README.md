@@ -8,4 +8,3 @@ cp .dev.vars.example .dev.vars   # then fill it in
 bun run dev                     # http://localhost:3000
 bun run check
 ```
-
