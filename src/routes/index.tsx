@@ -1,25 +1,209 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Landing } from "#/components/site/landing";
-import { getGreeting } from "#/server/greeting";
+import { type FormEvent, useState } from "react";
+import { Backdrop } from "#/components/site/backdrop";
+import { Eyebrow } from "#/components/site/eyebrow";
+import { Button } from "#/components/ui/button";
+import { Input } from "#/components/ui/input";
+import { Label } from "#/components/ui/label";
+import { type Band, PostingInput, scoreGhostRisk } from "#/lib/ghost-rules";
+import { daysBefore, SAMPLES } from "#/lib/samples";
+import { cn } from "#/lib/utils";
 
-export const Route = createFileRoute("/")({
-	// The loader runs on the server for the first page load, so the HTML arrives already filled in.
-	loader: () => getGreeting({ data: { name: "world" } }),
-	component: Home,
-});
+// The whole app is this page: a form on the left, the score and its reasons on the right.
+// The rules run in the browser, so the posting someone pastes is never sent anywhere.
+
+export const Route = createFileRoute("/")({ component: Home });
+
+type Fields = { company: string; postedOn: string; text: string; timesReposted: string };
+const EMPTY: Fields = { company: "", postedOn: "", text: "", timesReposted: "" };
+
+const BAND_LABEL: Record<Band, string> = {
+	low: "Low risk",
+	medium: "Medium risk",
+	high: "High risk",
+};
+const BAND_STYLE: Record<Band, string> = {
+	low: "border-brand/30 bg-brand/5 text-brand",
+	medium: "border-chart-3/40 bg-chart-3/10 text-foreground",
+	high: "border-chart-4/40 bg-chart-4/10 text-foreground",
+};
 
 function Home() {
-	const { message, renderedAt } = Route.useLoaderData();
+	const [fields, setFields] = useState<Fields>(EMPTY);
+	const [error, setError] = useState<string | null>(null);
+	const [result, setResult] = useState<ReturnType<typeof scoreGhostRisk> | null>(null);
+
+	function update(name: keyof Fields, value: string) {
+		setFields((current) => ({ ...current, [name]: value }));
+	}
+
+	function check(values: Fields) {
+		const parsed = PostingInput.safeParse(values);
+		if (!parsed.success) {
+			setError(parsed.error.issues[0]?.message ?? "That posting can't be checked");
+			setResult(null);
+			return;
+		}
+		setError(null);
+		setResult(scoreGhostRisk(parsed.data, new Date()));
+	}
+
+	function onSubmit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		check(fields);
+	}
+
+	function loadSample(id: string) {
+		const sample = SAMPLES.find((s) => s.id === id);
+		if (!sample) return;
+		const values: Fields = {
+			company: sample.posting.company ?? "",
+			postedOn: daysBefore(new Date(), sample.daysAgo),
+			text: sample.posting.text,
+			timesReposted: String(sample.posting.timesReposted ?? ""),
+		};
+		setFields(values);
+		check(values);
+	}
+
 	return (
-		<Landing
-			message={message}
-			description="Paste a job posting and get a ghost-job risk score, with a plain-English reason behind every red flag."
-			footnote={
-				<>
-					Rendered on the server at <time dateTime={renderedAt}>{renderedAt}</time>. Edit
-					src/routes/index.tsx.
-				</>
-			}
-		/>
+		<section className="relative isolate overflow-hidden px-6 pt-12 pb-24 md:pt-16">
+			<Backdrop variant="grid" />
+			<div className="mx-auto max-w-6xl">
+				<div className="max-w-3xl">
+					<Eyebrow>Ghost Job Detector</Eyebrow>
+					<h1 className="mt-4 text-balance font-medium text-4xl leading-[1.05] tracking-tight md:text-5xl">
+						Is this job really open?
+					</h1>
+					<p className="mt-5 max-w-2xl text-lg text-muted-foreground leading-relaxed">
+						Paste a job posting and get a ghost-job risk score, with a plain-English reason behind every red
+						flag. Nothing you paste leaves your browser.
+					</p>
+				</div>
+
+				<div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
+					<form onSubmit={onSubmit} className="space-y-5 rounded-3xl border bg-card p-7 shadow-sm">
+						<div className="flex flex-wrap items-center gap-2">
+							<span className="text-[13px] text-muted-foreground">Try a sample:</span>
+							{SAMPLES.map((sample) => (
+								<Button
+									key={sample.id}
+									type="button"
+									variant="outline"
+									size="sm"
+									className="rounded-full"
+									onClick={() => loadSample(sample.id)}
+								>
+									{sample.label}
+								</Button>
+							))}
+						</div>
+						<div className="space-y-2">
+							<Label htmlFor="text">Job posting</Label>
+							<textarea
+								id="text"
+								value={fields.text}
+								onChange={(e) => update("text", e.target.value)}
+								rows={12}
+								placeholder="Paste the whole job description here"
+								className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
+							/>
+						</div>
+						<div className="grid gap-4 sm:grid-cols-3">
+							<div className="space-y-2">
+								<Label htmlFor="company">Company (optional)</Label>
+								<Input
+									id="company"
+									value={fields.company}
+									onChange={(e) => update("company", e.target.value)}
+								/>
+							</div>
+							<div className="space-y-2">
+								<Label htmlFor="postedOn">Date posted</Label>
+								<Input
+									id="postedOn"
+									type="date"
+									value={fields.postedOn}
+									onChange={(e) => update("postedOn", e.target.value)}
+								/>
+							</div>
+							<div className="space-y-2">
+								<Label htmlFor="timesReposted">Times reposted</Label>
+								<Input
+									id="timesReposted"
+									type="number"
+									min={0}
+									max={100}
+									value={fields.timesReposted}
+									onChange={(e) => update("timesReposted", e.target.value)}
+								/>
+							</div>
+						</div>
+						{error && (
+							<p role="alert" className="text-destructive text-sm">
+								{error}
+							</p>
+						)}
+						<Button type="submit" size="lg" className="rounded-full px-6 font-semibold">
+							Check this posting
+						</Button>
+					</form>
+
+					<div aria-live="polite">
+						{result ? (
+							<div className="rounded-3xl border bg-card p-7 shadow-sm">
+								<div className="flex items-end justify-between gap-4">
+									<div>
+										<p className="text-[13px] text-muted-foreground">Ghost-job risk</p>
+										<p className="font-semibold text-5xl tabular-nums tracking-tight">
+											{result.score}
+											<span className="text-2xl text-muted-foreground">/100</span>
+										</p>
+									</div>
+									<span
+										className={cn(
+											"rounded-full border px-3 py-1 font-semibold text-sm",
+											BAND_STYLE[result.band],
+										)}
+									>
+										{BAND_LABEL[result.band]}
+									</span>
+								</div>
+								{result.flags.length === 0 ? (
+									<p className="mt-6 text-muted-foreground">
+										No red flags. None of the nine rules found a sign of a ghost job; the more details you
+										fill in (date posted, times reposted), the more the rules can check.
+									</p>
+								) : (
+									<ul className="mt-6 space-y-3">
+										{result.flags.map((flag) => (
+											<li key={flag.id} className="rounded-2xl border bg-background p-4">
+												<div className="flex items-baseline justify-between gap-3">
+													<p className="font-semibold">{flag.title}</p>
+													<p className="text-muted-foreground text-xs tabular-nums">+{flag.weight}</p>
+												</div>
+												<p className="mt-1 text-muted-foreground text-sm leading-relaxed">{flag.reason}</p>
+											</li>
+										))}
+									</ul>
+								)}
+								<p className="mt-6 text-muted-foreground text-xs">
+									A score is a hint, not a verdict: each flag adds its weight, capped at 100.
+								</p>
+							</div>
+						) : (
+							<div className="rounded-3xl border border-dashed p-7 text-muted-foreground">
+								<p className="font-semibold text-foreground">The score shows up here</p>
+								<p className="mt-2 text-sm leading-relaxed">
+									Nine rules look for the common signs of a ghost job: an old or reposted listing, no pay
+									range, no location, "talent pool" wording, a hidden employer, filler instead of duties, very
+									little detail, and requirements that contradict each other.
+								</p>
+							</div>
+						)}
+					</div>
+				</div>
+			</div>
+		</section>
 	);
 }
