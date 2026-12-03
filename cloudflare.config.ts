@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from "cf/config";
+import { defineConfig } from "cf/config";
 
 // The Cloudflare side of the app: its name, runtime settings and what it's connected to
 // (bindings). `bun run cf-types` regenerates the TypeScript types after a change here.
@@ -9,8 +9,6 @@ export default defineConfig({
 		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "@tanstack/react-start/server-entry",
 		observability: { enabled: true },
-		env: {
-			DB: bindings.d1({ name: "ghost-job-detector-db" }),
-		},
+		// No bindings yet. Saved checks (milestone M3) will add a D1 database here.
 	},
 });
