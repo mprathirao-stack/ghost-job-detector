@@ -80,10 +80,13 @@ Other commands: `bun run check` (lint, types, unit tests, production build) and 
 
 ## How it works
 
-```
-form ──zod (PostingInput)──▶ Posting ──▶ 9 rules ──▶ flags ──▶ score (capped sum) ──▶ band
- (text, date posted,          (checked)    (each: flag          (weight + reason,       (low /
-  times reposted, company)                  or nothing)          heaviest first)          medium / high)
+```mermaid
+flowchart LR
+    F["Form<br/>text, date posted,<br/>times reposted, company"] -->|"zod: PostingInput"| P["Posting<br/>checked"]
+    P --> R["9 rules<br/>each returns a flag<br/>or nothing"]
+    R --> FL["Flags<br/>weight + reason,<br/>heaviest first"]
+    FL --> S["Score<br/>capped sum"]
+    S --> B["Band<br/>low / medium / high"]
 ```
 
 - **`src/lib/ghost-rules.ts`**: everything that decides the score. The `PostingInput` zod schema
