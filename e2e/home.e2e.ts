@@ -60,3 +60,15 @@ for (const colorScheme of ["light", "dark"] as const) {
 		);
 	});
 }
+
+test("on a phone, a result fits the screen with no sideways scrolling", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/");
+	await page.locator("html.hydrated").waitFor();
+	await page.getByRole("button", { name: "A likely ghost job" }).click();
+	await expect(page.getByText("High risk")).toBeVisible();
+	const sideways = await page.evaluate(
+		() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+	);
+	expect(sideways).toBe(0);
+});
