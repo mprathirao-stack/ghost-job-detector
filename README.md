@@ -96,8 +96,6 @@ flowchart LR
 - **`src/lib/samples.ts`**: the two synthetic postings behind the "Try a sample" buttons.
 - **`src/routes/index.tsx`**: the page. The form on the left, the score and every flag with its
   reason on the right. The rules run in the browser when you press "Check this posting".
-- **`src/server/`**: small helpers for a Cloudflare D1 (SQLite) database, ready for the next
-  milestone (saved checks with shareable links); nothing calls them yet.
 - **`e2e/`**: the browser tests.
 
 ## What's next
