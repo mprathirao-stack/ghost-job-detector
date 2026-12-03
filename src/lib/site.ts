@@ -1,0 +1,7 @@
+// Where the demo lives and how it describes itself in link previews (LinkedIn, Slack, iMessage).
+// Previews need absolute URLs, so change SITE_URL here if the demo moves.
+export const SITE_URL = "https://ghostjobs.mprathi.com";
+export const SITE_NAME = "Ghost Job Detector";
+export const SITE_DESCRIPTION =
+	"Paste a job posting and get a ghost-job risk score from 0 to 100, with a plain-English reason behind every red flag.";
+export const SITE_IMAGE_ALT = "Ghost Job Detector: a risk score with every red flag explained";
