@@ -1,5 +1,7 @@
 # Roadmap
 
+Progress is tracked on GitHub: [milestones](https://github.com/mprathirao-stack/ghost-job-detector/milestones?state=all) for each stage below, and [issues](https://github.com/mprathirao-stack/ghost-job-detector/issues) for the work in each.
+
 | Milestone             | What                                                                                                           | Status  |
 | --------------------- | -------------------------------------------------------------------------------------------------------------- | ------- |
 | M1. Rules engine      | Nine rules with weights and reasons, input checks, score and bands, unit tests                                 | Done    |
