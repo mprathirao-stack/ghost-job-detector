@@ -16,8 +16,7 @@
 		"test:e2e": "playwright test",
 		"lint": "biome check --error-on-warnings .",
 		"format": "biome check --write .",
-		"check": "biome check --error-on-warnings . && bun run typecheck && bun test && cf deploy --dry-run",
-		"db:migrate:remote": "cf d1 migrations apply"
+		"check": "biome check --error-on-warnings . && bun run typecheck && bun test && cf deploy --dry-run"
 	},
 	"dependencies": {
 		"@tailwindcss/vite": "^4.1.18",
