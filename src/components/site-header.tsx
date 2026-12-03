@@ -7,14 +7,6 @@ export function SiteHeader() {
 				<Link to="/" className="font-semibold">
 					Ghost Job Detector
 				</Link>
-				<nav className="flex gap-4 text-muted-foreground text-sm">
-					<Link to="/" className="[&.active]:text-foreground">
-						Home
-					</Link>
-					<Link to="/notes" className="[&.active]:text-foreground">
-						Notes
-					</Link>
-				</nav>
 				<div className="ml-auto flex items-center gap-2">
 					<ThemeToggle />
 				</div>
