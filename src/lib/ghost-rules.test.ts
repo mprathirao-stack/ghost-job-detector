@@ -227,3 +227,61 @@ describe("false positives and edge cases", () => {
 		expect(flagIds(posting({ postedOn: "2027-03-01" }))).not.toContain("stale-posting");
 	});
 });
+
+describe("green flags", () => {
+	const plain = goodText
+		.replace("You will report to the Director of Data Engineering and lead", "You will lead")
+		.replace(/Interviews:[\s\S]*$/, "");
+
+	function greenIds(p: Posting) {
+		return scoreGhostRisk(p, today).greenFlags.map((f) => f.id);
+	}
+
+	it("the healthy fixture shows all three", () => {
+		expect(greenIds(posting()).sort()).toEqual(["interview-steps", "named-manager", "start-date"]);
+		expect(greenIds(posting({ text: plain }))).toEqual([]);
+	});
+
+	it("named-manager: needs a role after 'report to', not just any words", () => {
+		const vp = scoreGhostRisk(
+			posting({ text: `${plain} You will report to the VP of Product and work.` }),
+			today,
+		);
+		expect(vp.greenFlags[0]?.reason).toContain('("report to the VP of Product")');
+		expect(greenIds(posting({ text: `${plain} You will report to stakeholders weekly.` }))).toEqual([]);
+	});
+
+	it("interview-steps: needs at least two named steps", () => {
+		expect(greenIds(posting({ text: `${plain} Expect a phone screen.` }))).toEqual([]);
+		const two = `${plain} Expect a phone screen, then a technical interview.`;
+		const flag = scoreGhostRisk(posting({ text: two }), today).greenFlags[0];
+		expect(flag?.reason).toContain("phone screen, technical interview");
+	});
+
+	it("start-date: a start month or a decision timeline counts; the words 'start date' alone don't", () => {
+		expect(greenIds(posting({ text: `${plain} The role starts in March.` }))).toEqual(["start-date"]);
+		expect(greenIds(posting({ text: `${plain} We decide within two weeks.` }))).toEqual([]);
+		expect(greenIds(posting({ text: `${plain} Expect a decision within two weeks.` }))).toEqual([
+			"start-date",
+		]);
+		expect(greenIds(posting({ text: `${plain} Start date to be agreed.` }))).toEqual([]);
+	});
+
+	it("each green flag takes its weight off the score, which never goes below 0", () => {
+		const noPay = goodText.replace("Pay range: $150,000 - $180,000 a year plus bonus.", "");
+		const result = scoreGhostRisk(posting({ postedOn: "2026-08-01", text: noPay }), today);
+		// red: stale 60+ days (25) + no pay (15) = 40; green: 3 × 10 = 30
+		expect(result.score).toBe(10);
+		expect(result.band).toBe("low");
+		expect(scoreGhostRisk(posting(), today).score).toBe(0);
+	});
+
+	it("can't pull a posting that is over the cap back under it", () => {
+		const text = `${goodText} Our client is always accepting applications for future opportunities. Fast-paced self-starter rockstar.`;
+		const result = scoreGhostRisk(posting({ postedOn: "2026-05-01", text, timesReposted: 6 }), today);
+		expect(result.greenFlags.length).toBe(3);
+		// red: 25 + 20 + 25 + 15 + 10 = 95, minus 30 green = 65: still high
+		expect(result.score).toBe(65);
+		expect(result.band).toBe("high");
+	});
+});
