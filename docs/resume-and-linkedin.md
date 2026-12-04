@@ -7,16 +7,18 @@ Every number below comes from this repository's code and tests. The sample posti
 **Short (one line):**
 
 > Built an open-source ghost-job checker (TypeScript, React, Cloudflare) that scores a job posting
-> 0 to 100 with nine explainable rules and a plain-English reason for every red flag; 23 unit tests
-> and 8 browser tests in CI.
+> 0 to 100 with twelve explainable rules (nine red flags, three green) and a plain-English reason
+> for every flag; 45 unit tests and 14 browser tests in CI.
 
 **Longer (projects section):**
 
 > **Ghost Job Detector** (open source, TypeScript · React · TanStack Start · Cloudflare Workers)
 > - Turned the common signs of a ghost job (stale or reposted listings, no pay range, "talent pool"
->   wording, hidden employer, contradictory requirements) into nine tested, weighted rules.
-> - Designed an explainable score: a capped sum of weights with low / medium / high bands, where
->   every flag shows the evidence it found and why it matters.
+>   wording, hidden employer, contradictory requirements) into nine tested, weighted rules, plus
+>   three "green flags" (named manager, interview steps, start date) that lower the score.
+> - Designed an explainable score: red-flag weights minus green-flag weights, kept between 0 and
+>   100, with low / medium / high bands, where every flag shows the evidence it found and why it
+>   matters.
 > - Kept pasted postings private by running every rule in the browser; input checked with one zod
 >   schema; browser and accessibility tests (Playwright, axe) in light and dark mode.
 
@@ -25,6 +27,6 @@ Every number below comes from this repository's code and tests. The sample posti
 > **Ghost Job Detector: is this job really open?**
 > Some postings stay up for months, get reposted, or collect résumés for "future opportunities".
 > I built a checker that scores a pasted posting from 0 to 100 and explains every red flag in plain
-> English, so you can decide in seconds whether it's worth an application. Nine transparent rules,
+> English, so you can decide in seconds whether it's worth an application. Twelve transparent rules,
 > no AI black box, and nothing you paste leaves your browser. TypeScript, React and Cloudflare,
 > with automated tests for every rule.
