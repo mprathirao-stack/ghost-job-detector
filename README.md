@@ -59,10 +59,10 @@ Each decision is written up in [`docs/decisions.md`](docs/decisions.md).
   pay figure, a company called "Evergreen" or support "on an ongoing basis" no longer reads as
   talent-pool wording, and "founded 25 years ago" no longer counts as years of experience. Postings
   that don't look like English get a warning, because the rules only read English.
-- **Quality:** 43 unit tests (every rule has a test that fires it and one that doesn't), 13
-  browser tests with Playwright that click through the samples, copying a result, the explainer,
-  the error message and phone width, and check accessibility with axe in light and dark mode. Lint
-  (Biome), strict types and a production build run in `bun run check`.
+- **Quality:** 45 unit tests (every rule has a test that fires it and one that doesn't), 14
+  browser tests with Playwright that click through the samples, copying a result, editing after a
+  check, the explainer, the error message and phone width, and check accessibility with axe in
+  light and dark mode. Lint (Biome), strict types and a production build run in `bun run check`.
 
 <img src="docs/img/healthy-dark.png" alt="The synthetic healthy sample in dark mode: 0 out of 100, low risk, no red flags, and three signs of a real opening" width="70%">
 

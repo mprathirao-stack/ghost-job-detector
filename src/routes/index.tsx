@@ -7,6 +7,7 @@ import { Eyebrow } from "#/components/site/eyebrow";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import { EMPTY, type Fields, sameFields } from "#/lib/form-fields";
 import { type GhostResult, MAX_TEXT, PostingInput, RED_RULE_COUNT, scoreGhostRisk } from "#/lib/ghost-rules";
 import { daysBefore, SAMPLES } from "#/lib/samples";
 import { cn } from "#/lib/utils";
@@ -15,9 +16,6 @@ import { cn } from "#/lib/utils";
 // The rules run in the browser, so the posting someone pastes is never sent anywhere.
 
 export const Route = createFileRoute("/")({ component: Home });
-
-type Fields = { company: string; postedOn: string; text: string; timesReposted: string };
-const EMPTY: Fields = { company: "", postedOn: "", text: "", timesReposted: "" };
 
 type FieldError = { field: keyof Fields | null; message: string };
 
@@ -34,6 +32,9 @@ function Home() {
 	const [fields, setFields] = useState<Fields>(EMPTY);
 	const [error, setError] = useState<FieldError | null>(null);
 	const [result, setResult] = useState<GhostResult | null>(null);
+	// The values the shown result was worked out from: once the form differs, the result is out of date.
+	const [checkedFields, setCheckedFields] = useState<Fields>(EMPTY);
+	const outOfDate = result !== null && !sameFields(fields, checkedFields);
 	const [checks, setChecks] = useState(0);
 	const resultRef = useRef<HTMLDivElement>(null);
 
@@ -69,6 +70,7 @@ function Home() {
 		}
 		setError(null);
 		setResult(scoreGhostRisk(parsed.data, new Date()));
+		setCheckedFields(values);
 		setChecks((n) => n + 1);
 	}
 
@@ -189,7 +191,7 @@ function Home() {
 
 					<div ref={resultRef} aria-live="polite" className="scroll-mt-6">
 						{result ? (
-							<ResultCard key={checks} result={result} />
+							<ResultCard key={checks} result={result} outOfDate={outOfDate} />
 						) : (
 							<div className="rounded-3xl border border-dashed p-7 text-muted-foreground">
 								<p className="font-semibold text-foreground">The score shows up here</p>
