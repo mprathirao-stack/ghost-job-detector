@@ -10,7 +10,7 @@ for anyone who wants to check a posting before they publish it.
 
 ![The checker on the synthetic "likely ghost job" sample: 100 out of 100, high risk, with each red flag and its reason (posted 95 days ago, talent-pool wording, reposted 4 times, no pay range)](docs/img/checker.png)
 
-**Try it:** run it locally in 60 seconds with the commands [below](#run-it-in-60-seconds). The
+**Try it live at [ghostjobs.mprathi.com](https://ghostjobs.mprathi.com)**, or run it locally in 60 seconds with the commands [below](#run-it-in-60-seconds). The
 "Try a sample" buttons load three made-up postings (healthy, mixed, likely ghost job). Nothing you
 paste leaves your browser.
 
@@ -114,8 +114,8 @@ flowchart LR
 ## What's next
 
 See [`docs/roadmap.md`](docs/roadmap.md): saved checks with shareable links, more green flags, a
-"this flag was wrong" button to tune the weights, an optional AI second opinion shown next to the
-rules, and a hosted demo.
+"this flag was wrong" button to tune the weights, and an optional AI second opinion shown next to the
+rules.
 
 ## Docs
 
