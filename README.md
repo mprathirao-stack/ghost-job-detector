@@ -11,8 +11,8 @@ for anyone who wants to check a posting before they publish it.
 ![The checker on the synthetic "likely ghost job" sample: 100 out of 100, high risk, with each red flag and its reason (posted 95 days ago, talent-pool wording, reposted 4 times, no pay range)](docs/img/checker.png)
 
 **Try it:** run it locally in 60 seconds with the commands [below](#run-it-in-60-seconds). The
-"Try a sample" buttons load two made-up postings for fictional companies. Nothing you paste leaves
-your browser.
+"Try a sample" buttons load three made-up postings (healthy, mixed, likely ghost job). Nothing you
+paste leaves your browser.
 
 ## Why I built this
 
@@ -31,31 +31,40 @@ black-box scores; input validation; and privacy by design.
 
 ## What I decided
 
-| Decision                                                             | Why                                                                                                                          | Trade-off                                                                                                               |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| **Rules, not a model**                                               | Each sign is a small tested function. Free to run, the same answer every time, and easy to explain.                          | Rules only catch patterns someone wrote down. An AI second opinion is on the roadmap as an addition, not a replacement. |
-| **Every flag carries its reason**                                    | A bare number asks for blind trust. "It has been up for 95 days, and most roles close within a month or two" can be checked. | More text to read, and reasons must stay honest as the rules change.                                                    |
-| **Score = capped sum of weights** (0–29 low, 30–59 medium, 60+ high) | Anyone can check the arithmetic by adding the numbers next to each flag.                                                     | Weights are judgment calls, not fitted to outcome data; flags are treated as independent.                               |
-| **Runs in the browser, stores nothing**                              | People paste postings they may be applying to. Keeping the text on their machine is the simplest privacy promise to keep.    | No saved history or shareable links yet; that needs a database and is the next milestone.                               |
-| **Synthetic samples only**                                           | Labelling a real company's posting a "ghost job" would accuse a real employer.                                               | The samples are tidier than real postings.                                                                              |
+| Decision                                                                                      | Why                                                                                                                                   | Trade-off                                                                                                               |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Rules, not a model**                                                                        | Each sign is a small tested function. Free to run, the same answer every time, and easy to explain.                                   | Rules only catch patterns someone wrote down. An AI second opinion is on the roadmap as an addition, not a replacement. |
+| **Every flag carries its reason**                                                             | A bare number asks for blind trust. "It has been up for 95 days, and most roles close within a month or two" can be checked.          | More text to read, and reasons must stay honest as the rules change.                                                    |
+| **Score = red weights minus green weights, kept to 0–100** (0–29 low, 30–59 medium, 60+ high) | Anyone can check the arithmetic by adding the numbers next to each flag.                                                              | Weights are judgment calls, not fitted to outcome data; flags are treated as independent.                               |
+| **Green flags weigh less than the strongest red ones**                                        | Signs of a real opening (a named manager, interview steps, a start date) should soften a score, not hide a stale talent-pool posting. | Three green rules (−10 each) can take at most 30 points off.                                                            |
+| **Runs in the browser, stores nothing**                                                       | People paste postings they may be applying to. Keeping the text on their machine is the simplest privacy promise to keep.             | No saved history or shareable links yet; that needs a database and is the next milestone.                               |
+| **Synthetic samples only**                                                                    | Labelling a real company's posting a "ghost job" would accuse a real employer.                                                        | The samples are tidier than real postings.                                                                              |
 
 Each decision is written up in [`docs/decisions.md`](docs/decisions.md).
 
 ## Results
 
-- **Nine rules**, each with a weight and a reason: posted 30+ days ago (10, or 25 at 60+ days),
-  reposted (10, or 20 at 3+ times), "talent pool" or "future opportunities" wording (25), no pay
-  figure (15), under 150 words (15), employer hidden behind "our client" (15), no location or work
-  arrangement (10), three or more filler phrases (10), entry-level title asking for 3+ years (10).
-- **On the two synthetic samples:** the healthy posting scores 0 with no flags; the likely ghost
-  job fires all nine rules (weights add up to 145) and is capped at 100, high risk. Both results are
-  pinned by tests.
-- **Quality:** 23 unit tests (every rule has a test that fires it and one that doesn't), 8 browser
-  tests with Playwright that click through both samples and the error message, and check
-  accessibility with axe in light and dark mode. Lint (Biome), strict types and a production build
-  run in `bun run check`.
+- **Nine red-flag rules**, each with a weight and a reason: posted 30+ days ago (10, or 25 at 60+
+  days), reposted (10, or 20 at 3+ times), "talent pool" or "future opportunities" wording (25), no
+  pay figure (15), under 150 words (15), employer hidden behind "our client" (15), no location or
+  work arrangement (10), three or more filler phrases (10), entry-level title asking for 3+ years of
+  experience (10).
+- **Three green-flag rules** that take 10 points off each: it says who the role reports to, it lays
+  out two or more interview steps, it gives a start date or decision timeline.
+- **On the three synthetic samples:** the healthy posting has no red flags and all three green
+  ones (0, low); the mixed one has four red flags and one green (35, medium); the likely ghost job
+  fires all nine red-flag rules (145 points) and is capped at 100, high risk. All three are pinned by
+  tests.
+- **Known false positives fixed with tests:** a 401k plan or a funding round no longer counts as a
+  pay figure, a company called "Evergreen" or support "on an ongoing basis" no longer reads as
+  talent-pool wording, and "founded 25 years ago" no longer counts as years of experience. Postings
+  that don't look like English get a warning, because the rules only read English.
+- **Quality:** 43 unit tests (every rule has a test that fires it and one that doesn't), 13
+  browser tests with Playwright that click through the samples, copying a result, the explainer,
+  the error message and phone width, and check accessibility with axe in light and dark mode. Lint
+  (Biome), strict types and a production build run in `bun run check`.
 
-<img src="docs/img/healthy-dark.png" alt="The synthetic healthy sample in dark mode: 0 out of 100, low risk, no red flags" width="70%">
+<img src="docs/img/healthy-dark.png" alt="The synthetic healthy sample in dark mode: 0 out of 100, low risk, no red flags, and three signs of a real opening" width="70%">
 
 The weights and thresholds are my judgment, not measured from real hiring outcomes; the score is a
 hint, not a verdict.
@@ -83,26 +92,30 @@ Other commands: `bun run check` (lint, types, unit tests, production build) and 
 ```mermaid
 flowchart LR
     F["Form<br/>text, date posted,<br/>times reposted, company"] -->|"zod: PostingInput"| P["Posting<br/>checked"]
-    P --> R["9 rules<br/>each returns a flag<br/>or nothing"]
+    P --> R["9 red + 3 green rules<br/>each returns a flag<br/>or nothing"]
     R --> FL["Flags<br/>weight + reason,<br/>heaviest first"]
-    FL --> S["Score<br/>capped sum"]
+    FL --> S["Score<br/>red minus green,<br/>kept to 0–100"]
     S --> B["Band<br/>low / medium / high"]
 ```
 
 - **`src/lib/ghost-rules.ts`**: everything that decides the score. The `PostingInput` zod schema
   checks the form; each rule is a plain function that returns a flag (id, title, weight, reason) or
-  nothing; `scoreGhostRisk(posting, today)` runs them all, sorts the flags heaviest first and caps
-  the total at 100. Tests are next to it in `ghost-rules.test.ts`.
-- **`src/lib/samples.ts`**: the two synthetic postings behind the "Try a sample" buttons.
-- **`src/routes/index.tsx`**: the page. The form on the left, the score and every flag with its
-  reason on the right. The rules run in the browser when you press "Check this posting".
+  nothing; `scoreGhostRisk(posting, today)` runs the red and green rules, sorts each list heaviest
+  first, and keeps red minus green between 0 and 100. `RULE_GUIDE` is the one-line-per-rule list
+  behind "How the score works". Tests are next to it in `ghost-rules.test.ts`.
+- **`src/lib/samples.ts`**: the three synthetic postings behind the "Try a sample" buttons.
+- **`src/lib/result-text.ts`**: the result as plain text for "Copy result" (the score and reasons,
+  never the posting).
+- **`src/routes/index.tsx`**: the page. The form on the left, the result (`components/result-card.tsx`)
+  on the right, the explainer (`components/how-it-scores.tsx`) below. The rules run in the browser
+  when you press "Check this posting".
 - **`e2e/`**: the browser tests.
 
 ## What's next
 
-See [`docs/roadmap.md`](docs/roadmap.md): saved checks with shareable links, "green flags" that
-lower the score (a named hiring manager, interview steps, a start date), a "this flag was wrong"
-button to tune the weights, an optional AI second opinion shown next to the rules, and a hosted demo.
+See [`docs/roadmap.md`](docs/roadmap.md): saved checks with shareable links, more green flags, a
+"this flag was wrong" button to tune the weights, an optional AI second opinion shown next to the
+rules, and a hosted demo.
 
 ## Docs
 

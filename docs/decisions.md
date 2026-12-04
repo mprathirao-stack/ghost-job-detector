@@ -12,8 +12,8 @@ was found ("It has been up for 95 days") and why that matters, so a person can d
 flag instead of trusting a black box. Trade-off: the reasons are more text to read, and they have
 to be kept honest as rules change.
 
-**D3. The score is a capped sum of weights.** Score = the weights of the flags that fired, capped
-at 100; 0 to 29 is low, 30 to 59 medium, 60 and over high. Anyone can check the arithmetic by
+**D3. The score is a capped sum of weights.** Score = the weights of the red flags that fired,
+minus the weights of the green flags (D8), kept between 0 and 100; 0 to 29 is low, 30 to 59 medium, 60 and over high. Anyone can check the arithmetic by
 adding up the numbers next to each flag. Trade-off: the weights are judgment calls, not fitted to
 data, and a sum treats flags as independent (an old posting that is also reposted counts twice).
 
@@ -35,3 +35,27 @@ they are loaded. Trade-off: one more argument on every call.
 project, for fictional companies, and the tests pin what they score. Real postings belong to the
 companies that wrote them, and showing one as a "ghost job" would accuse a real employer.
 Trade-off: the samples are tidier than the postings people will paste.
+
+**D8. Green flags take points off, but less than the strongest red flags.** Three signs of a real
+opening each take 10 points off, with their own reason: the posting says who the role reports to,
+lays out two or more interview steps, or gives a start date or decision timeline. They are shown in
+their own list, so a person sees both sides. Capping them at 30 points in total means they can
+soften a borderline score but can't pull a stale, reposted talent-pool posting out of high risk.
+Trade-off: a ghost posting can copy these phrases; the red flags still count in full.
+
+**D9. Phrase rules match words, not whatever characters happen to line up.** The first version
+matched "evergreen" and "ongoing basis" anywhere, so a company called Evergreen or a duty done "on an
+ongoing basis" scored 25 points; "401k" counted as a pay figure; and "founded 25 years ago" counted as
+years of experience. Each of these now has a failing-then-passing test, phrases are compared after
+folding line breaks and hyphens, and the rule only quotes what it really found. Trade-off: tighter
+phrases miss some looser wordings; a missed flag is cheaper than a wrong accusation.
+
+**D10. Say when the rules can't read the posting.** The rules are written for English. A posting
+where most letters aren't A to Z, or almost none of the words are common English ones, still gets
+a score, but with a warning above it instead of a confident-looking number. Trade-off: the guess is
+rough; a short English posting full of jargon could trip it.
+
+**D11. "Copy result" copies the reasons, never the posting.** The text has the score, band and each
+flag's reason, so it can go into a note or a message without sharing what was pasted. Reasons can
+quote a few words of the posting (the phrase that fired a rule). Trade-off: no link back to the
+check until saved checks (M3) exist.
