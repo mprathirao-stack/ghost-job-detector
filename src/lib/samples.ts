@@ -1,6 +1,6 @@
 import type { Posting } from "#/lib/ghost-rules";
 
-// Two made-up postings for the "Try a sample" buttons, so anyone can see the checker work without
+// Three made-up postings for the "Try a sample" buttons, so anyone can see the checker work without
 // pasting a real posting. Both companies are fictional.
 
 export type Sample = {
@@ -40,6 +40,24 @@ Responsibilities: drive product strategy, work with stakeholders, and other duti
 This is an entry-level position. Requirements: 7+ years of product management experience and a
 passion for innovation. Competitive pay.`;
 
+const MIXED = `Technical Product Manager, Payments (remote, US).
+
+We move parcels for small online shops. We are looking for a results-driven
+self-starter who thrives in a fast-paced, dynamic environment to own the product side of our
+payments platform. You will report to the Head of Product.
+
+What you will do: own the roadmap for invoicing, refunds and payouts; write clear requirements and
+acceptance criteria with the engineering team; work with finance on monthly reconciliation and
+with support on the top causes of payment tickets; define the metrics for each launch and review
+them after release; keep partners and internal teams informed as plans change.
+
+What you bring: experience as a product manager on a payments, billing or fintech product;
+comfort reading SQL and API documentation; a habit of writing things down; good judgment about
+when to ship a small version first.
+
+We offer a competitive salary, health and dental cover, a home-office budget and paid time off.
+We are an equal opportunity employer and welcomes applicants from every background.`;
+
 /** The texts above are wrapped for reading here; join each paragraph back into one line. */
 function unwrap(text: string): string {
 	return text.replace(/(?<!\n)\n(?!\n)/g, " ");
@@ -51,6 +69,12 @@ export const SAMPLES: Sample[] = [
 		label: "A healthy posting",
 		daysAgo: 6,
 		posting: { company: "Northwind Mutual", text: unwrap(HEALTHY), timesReposted: 0 },
+	},
+	{
+		id: "mixed",
+		label: "A mixed one",
+		daysAgo: 45,
+		posting: { text: unwrap(MIXED), timesReposted: 2 },
 	},
 	{
 		id: "ghostly",
