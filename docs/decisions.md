@@ -59,3 +59,10 @@ rough; a short English posting full of jargon could trip it.
 flag's reason, so it can go into a note or a message without sharing what was pasted. Reasons can
 quote a few words of the posting (the phrase that fired a rule). Trade-off: no link back to the
 check until saved checks (M3) exist.
+
+**D12. An edited posting makes the result out of date, not wrong-looking-current.** As soon as any
+field differs from what was checked (ignoring spaces at the ends), the result is dimmed, a note over
+its top edge says to check again, and "Copy result" is turned off, so an old score can't be read or
+shared as the current one. The note sits over the card's border so nothing moves. Trade-off: the
+dimmed text is low-contrast on purpose (WCAG exempts inactive content); the browser test checks it
+with every axe rule except contrast.

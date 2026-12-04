@@ -8,7 +8,7 @@ Every number below comes from this repository's code and tests. The sample posti
 
 > Built an open-source ghost-job checker (TypeScript, React, Cloudflare) that scores a job posting
 > 0 to 100 with twelve explainable rules (nine red flags, three green) and a plain-English reason
-> for every flag; 43 unit tests and 13 browser tests in CI.
+> for every flag; 45 unit tests and 14 browser tests in CI.
 
 **Longer (projects section):**
 

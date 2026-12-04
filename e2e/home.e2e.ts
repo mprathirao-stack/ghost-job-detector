@@ -45,10 +45,43 @@ test("copy result puts the score and reasons on the clipboard", async ({ page, c
 	await page.locator("html.hydrated").waitFor();
 	await page.getByRole("button", { name: "A likely ghost job" }).click();
 	await page.getByRole("button", { name: "Copy result" }).click();
-	await expect(page.getByRole("status")).toContainText("Copied");
+	await expect(page.getByRole("status").filter({ hasText: "Copied" })).toBeVisible();
 	const copied = await page.evaluate(() => navigator.clipboard.readText());
 	expect(copied.split("\n")[0]).toBe("Ghost-job risk: 100/100 (High risk)");
 	expect(copied).toContain("+25 Collecting résumés for later");
+});
+
+test("editing the posting marks the result out of date until it is checked again", async ({ page }) => {
+	await page.goto("/");
+	await page.locator("html.hydrated").waitFor();
+	await page.getByRole("button", { name: "A likely ghost job" }).click();
+	const note = page.getByRole("status").filter({ hasText: "You've edited the posting" });
+	const copy = page.getByRole("button", { name: "Copy result" });
+	await expect(note).toHaveCount(0);
+	await expect(copy).toBeEnabled();
+
+	const score = page.getByText("Ghost-job risk", { exact: true });
+	const before = await score.boundingBox();
+	await page.getByLabel("Job posting").press("End");
+	await page.getByLabel("Job posting").pressSequentially(" Pay: $90,000 a year.");
+	await expect(note).toBeVisible();
+	await expect(copy).toBeDisabled();
+	expect(await score.boundingBox()).toEqual(before); // the note doesn't push the result down
+
+	await page.getByRole("button", { name: "Check this posting" }).click();
+	await expect(note).toHaveCount(0);
+	await expect(copy).toBeEnabled();
+	await expect(page.getByRole("list", { name: "Red flags" })).not.toContainText("No pay range");
+
+	await page.getByLabel("Company (optional)").fill("Acme"); // any field, not just the posting
+	await expect(note).toBeVisible();
+
+	// The dimmed result is deliberately low-contrast (WCAG exempts inactive content), so axe's
+	// contrast rule is left out here; every other rule still runs, and the note itself is checked.
+	const dimmed = await new AxeBuilder({ page }).disableRules(["color-contrast"]).analyze();
+	expect(dimmed.violations.map((v) => v.id)).toEqual([]);
+	const noteOnly = await new AxeBuilder({ page }).include("[role=status]").analyze();
+	expect(noteOnly.violations.map((v) => v.id)).toEqual([]);
 });
 
 test("'How the score works' lists every rule with its points", async ({ page }) => {
