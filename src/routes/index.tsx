@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { HowItScores } from "#/components/how-it-scores";
+import { ResultCard } from "#/components/result-card";
 import { Backdrop } from "#/components/site/backdrop";
 import { Eyebrow } from "#/components/site/eyebrow";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
-import { type Band, PostingInput, scoreGhostRisk } from "#/lib/ghost-rules";
+import { type GhostResult, MAX_TEXT, PostingInput, RED_RULE_COUNT, scoreGhostRisk } from "#/lib/ghost-rules";
 import { daysBefore, SAMPLES } from "#/lib/samples";
 import { cn } from "#/lib/utils";
 
@@ -17,21 +19,37 @@ export const Route = createFileRoute("/")({ component: Home });
 type Fields = { company: string; postedOn: string; text: string; timesReposted: string };
 const EMPTY: Fields = { company: "", postedOn: "", text: "", timesReposted: "" };
 
-const BAND_LABEL: Record<Band, string> = {
-	low: "Low risk",
-	medium: "Medium risk",
-	high: "High risk",
-};
-const BAND_STYLE: Record<Band, string> = {
-	low: "border-brand/30 bg-brand/5 text-brand",
-	medium: "border-chart-3/40 bg-chart-3/10 text-foreground",
-	high: "border-chart-4/40 bg-chart-4/10 text-foreground",
-};
+type FieldError = { field: keyof Fields | null; message: string };
+
+const isField = (name: unknown): name is keyof Fields => typeof name === "string" && name in EMPTY;
+
+/** The props that tie a field to the form's error message, for screen readers. */
+function errorProps(error: FieldError | null, name: keyof Fields) {
+	return error?.field === name ? { "aria-invalid": true, "aria-describedby": "form-error" } : {};
+}
+
+const formatCount = new Intl.NumberFormat("en-US");
 
 function Home() {
 	const [fields, setFields] = useState<Fields>(EMPTY);
-	const [error, setError] = useState<string | null>(null);
-	const [result, setResult] = useState<ReturnType<typeof scoreGhostRisk> | null>(null);
+	const [error, setError] = useState<FieldError | null>(null);
+	const [result, setResult] = useState<GhostResult | null>(null);
+	const [checks, setChecks] = useState(0);
+	const resultRef = useRef<HTMLDivElement>(null);
+
+	// On a phone the result sits below the form: bring it into view after each check, or the
+	// button seems to do nothing.
+	useEffect(() => {
+		const box = resultRef.current;
+		if (checks === 0 || !box) return;
+		const { top } = box.getBoundingClientRect();
+		if (top < 0 || top > window.innerHeight - 120) {
+			const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+		}
+	}, [checks]);
+
+	const textLength = fields.text.trim().length;
 
 	function update(name: keyof Fields, value: string) {
 		setFields((current) => ({ ...current, [name]: value }));
@@ -40,12 +58,18 @@ function Home() {
 	function check(values: Fields) {
 		const parsed = PostingInput.safeParse(values);
 		if (!parsed.success) {
-			setError(parsed.error.issues[0]?.message ?? "That posting can't be checked");
+			const issue = parsed.error.issues[0];
+			const field = issue?.path[0];
+			setError({
+				field: isField(field) ? field : null,
+				message: issue?.message ?? "That posting can't be checked",
+			});
 			setResult(null);
 			return;
 		}
 		setError(null);
 		setResult(scoreGhostRisk(parsed.data, new Date()));
+		setChecks((n) => n + 1);
 	}
 
 	function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -106,14 +130,26 @@ function Home() {
 								onChange={(e) => update("text", e.target.value)}
 								rows={12}
 								placeholder="Paste the whole job description here"
-								className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
+								aria-invalid={error?.field === "text" || undefined}
+								aria-describedby={error?.field === "text" ? "form-error text-count" : "text-count"}
+								className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30"
 							/>
+							<p
+								id="text-count"
+								className={cn(
+									"text-right text-muted-foreground text-xs tabular-nums",
+									textLength > MAX_TEXT && "text-destructive",
+								)}
+							>
+								{formatCount.format(textLength)} / {formatCount.format(MAX_TEXT)} characters
+							</p>
 						</div>
 						<div className="grid gap-4 sm:grid-cols-3">
 							<div className="space-y-2">
 								<Label htmlFor="company">Company (optional)</Label>
 								<Input
 									id="company"
+									{...errorProps(error, "company")}
 									value={fields.company}
 									onChange={(e) => update("company", e.target.value)}
 								/>
@@ -122,6 +158,7 @@ function Home() {
 								<Label htmlFor="postedOn">Date posted</Label>
 								<Input
 									id="postedOn"
+									{...errorProps(error, "postedOn")}
 									type="date"
 									value={fields.postedOn}
 									onChange={(e) => update("postedOn", e.target.value)}
@@ -131,6 +168,7 @@ function Home() {
 								<Label htmlFor="timesReposted">Times reposted</Label>
 								<Input
 									id="timesReposted"
+									{...errorProps(error, "timesReposted")}
 									type="number"
 									min={0}
 									max={100}
@@ -140,8 +178,8 @@ function Home() {
 							</div>
 						</div>
 						{error && (
-							<p role="alert" className="text-destructive text-sm">
-								{error}
+							<p id="form-error" role="alert" className="text-destructive text-sm">
+								{error.message}
 							</p>
 						)}
 						<Button type="submit" size="lg" className="rounded-full px-6 font-semibold">
@@ -149,60 +187,23 @@ function Home() {
 						</Button>
 					</form>
 
-					<div aria-live="polite">
+					<div ref={resultRef} aria-live="polite" className="scroll-mt-6">
 						{result ? (
-							<div className="rounded-3xl border bg-card p-7 shadow-sm">
-								<div className="flex items-end justify-between gap-4">
-									<div>
-										<p className="text-[13px] text-muted-foreground">Ghost-job risk</p>
-										<p className="font-semibold text-5xl tabular-nums tracking-tight">
-											{result.score}
-											<span className="text-2xl text-muted-foreground">/100</span>
-										</p>
-									</div>
-									<span
-										className={cn(
-											"rounded-full border px-3 py-1 font-semibold text-sm",
-											BAND_STYLE[result.band],
-										)}
-									>
-										{BAND_LABEL[result.band]}
-									</span>
-								</div>
-								{result.flags.length === 0 ? (
-									<p className="mt-6 text-muted-foreground">
-										No red flags. None of the nine rules found a sign of a ghost job; the more details you
-										fill in (date posted, times reposted), the more the rules can check.
-									</p>
-								) : (
-									<ul className="mt-6 space-y-3">
-										{result.flags.map((flag) => (
-											<li key={flag.id} className="rounded-2xl border bg-background p-4">
-												<div className="flex items-baseline justify-between gap-3">
-													<p className="font-semibold">{flag.title}</p>
-													<p className="text-muted-foreground text-xs tabular-nums">+{flag.weight}</p>
-												</div>
-												<p className="mt-1 text-muted-foreground text-sm leading-relaxed">{flag.reason}</p>
-											</li>
-										))}
-									</ul>
-								)}
-								<p className="mt-6 text-muted-foreground text-xs">
-									A score is a hint, not a verdict: each flag adds its weight, capped at 100.
-								</p>
-							</div>
+							<ResultCard key={checks} result={result} />
 						) : (
 							<div className="rounded-3xl border border-dashed p-7 text-muted-foreground">
 								<p className="font-semibold text-foreground">The score shows up here</p>
 								<p className="mt-2 text-sm leading-relaxed">
-									Nine rules look for the common signs of a ghost job: an old or reposted listing, no pay
-									range, no location, "talent pool" wording, a hidden employer, filler instead of duties, very
-									little detail, and requirements that contradict each other.
+									{RED_RULE_COUNT} rules look for the common signs of a ghost job: an old or reposted listing,
+									no pay range, no location, "talent pool" wording, a hidden employer, filler instead of
+									duties, very little detail, and requirements that contradict each other. Signs of a real
+									opening (who you'd report to, the interview steps, a start date) take points off.
 								</p>
 							</div>
 						)}
 					</div>
 				</div>
+				<HowItScores />
 			</div>
 		</section>
 	);

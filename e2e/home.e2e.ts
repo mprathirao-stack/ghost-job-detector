@@ -10,17 +10,62 @@ test("the ghost-job sample scores high, with a reason for each flag", async ({ p
 	await page.goto("/");
 	await page.locator("html.hydrated").waitFor();
 	await page.getByRole("button", { name: "A likely ghost job" }).click();
-	await expect(page.getByText("High risk")).toBeVisible();
-	await expect(page.getByText("Collecting résumés for later")).toBeVisible();
-	await expect(page.getByText(/always accepting applications/).last()).toBeVisible();
+	await expect(page.getByText("High risk", { exact: true })).toBeVisible();
+	const flags = page.getByRole("list", { name: "Red flags" });
+	await expect(flags.getByRole("listitem")).toHaveCount(9);
+	await expect(flags.getByText("Collecting résumés for later")).toBeVisible();
+	await expect(flags.getByText(/always accepting applications/)).toBeVisible();
 });
 
 test("the healthy sample has no red flags", async ({ page }) => {
 	await page.goto("/");
 	await page.locator("html.hydrated").waitFor();
 	await page.getByRole("button", { name: "A healthy posting" }).click();
-	await expect(page.getByText("Low risk")).toBeVisible();
+	await expect(page.getByText("Low risk", { exact: true })).toBeVisible();
 	await expect(page.getByText("No red flags.", { exact: false })).toBeVisible();
+	const green = page.getByRole("list", { name: "Signs of a real opening" });
+	await expect(green.getByRole("listitem")).toHaveCount(3);
+	await expect(green).toContainText("Says who you'd report to");
+});
+
+test("the mixed sample scores medium, with red and green flags side by side", async ({ page }) => {
+	await page.goto("/");
+	await page.locator("html.hydrated").waitFor();
+	await page.getByRole("button", { name: "A mixed one" }).click();
+	await expect(page.getByText("Medium risk", { exact: true })).toBeVisible();
+	await expect(page.getByRole("list", { name: "Red flags" }).getByRole("listitem")).toHaveCount(4);
+	await expect(page.getByRole("list", { name: "Signs of a real opening" }).getByRole("listitem")).toHaveCount(
+		1,
+	);
+});
+
+test("copy result puts the score and reasons on the clipboard", async ({ page, context }) => {
+	await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+	await page.goto("/");
+	await page.locator("html.hydrated").waitFor();
+	await page.getByRole("button", { name: "A likely ghost job" }).click();
+	await page.getByRole("button", { name: "Copy result" }).click();
+	await expect(page.getByRole("status")).toContainText("Copied");
+	const copied = await page.evaluate(() => navigator.clipboard.readText());
+	expect(copied.split("\n")[0]).toBe("Ghost-job risk: 100/100 (High risk)");
+	expect(copied).toContain("+25 Collecting résumés for later");
+});
+
+test("'How the score works' lists every rule with its points", async ({ page }) => {
+	await page.goto("/");
+	await page.getByText("How the score works").click();
+	await expect(page.getByText("Describes the interview steps")).toBeVisible();
+	await expect(page.getByText("+10, or +25 at 60+ days")).toBeVisible();
+});
+
+test("a posting that isn't in English gets a warning with its score", async ({ page }) => {
+	await page.goto("/");
+	await page.locator("html.hydrated").waitFor();
+	await page
+		.getByLabel("Job posting")
+		.fill("这是一个数据平台项目经理的职位描述，薪资面议，地点在上海。".repeat(5));
+	await page.getByRole("button", { name: "Check this posting" }).click();
+	await expect(page.getByText("doesn't look like it's in English")).toBeVisible();
 });
 
 test("a posting that is too short gets a clear error", async ({ page }) => {
@@ -29,6 +74,8 @@ test("a posting that is too short gets a clear error", async ({ page }) => {
 	await page.getByLabel("Job posting").fill("PM, remote");
 	await page.getByRole("button", { name: "Check this posting" }).click();
 	await expect(page.getByRole("alert")).toContainText("Paste the whole posting");
+	await expect(page.getByLabel("Job posting")).toHaveAttribute("aria-invalid", "true");
+	await expect(page.getByText("10 / 20,000 characters")).toBeVisible();
 });
 
 test("the theme button reaches dark mode", async ({ page }) => {
@@ -53,7 +100,8 @@ for (const colorScheme of ["light", "dark"] as const) {
 		await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
 		await page.goto("/");
 		await page.locator("html.hydrated").waitFor();
-		await page.getByRole("button", { name: "A likely ghost job" }).click(); // check the result too
+		await page.getByRole("button", { name: "A mixed one" }).click(); // check a result with both kinds of flag
+		await page.getByText("How the score works").click(); // and the explainer, opened
 		const results = await new AxeBuilder({ page }).analyze();
 		expect(results.violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(" ")}`))).toEqual(
 			[],
@@ -66,7 +114,8 @@ test("on a phone, a result fits the screen with no sideways scrolling", async ({
 	await page.goto("/");
 	await page.locator("html.hydrated").waitFor();
 	await page.getByRole("button", { name: "A likely ghost job" }).click();
-	await expect(page.getByText("High risk")).toBeVisible();
+	// The result sits below the form on a phone; it's scrolled into view so the tap visibly works.
+	await expect(page.getByText("High risk", { exact: true })).toBeInViewport();
 	const sideways = await page.evaluate(
 		() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
 	);
