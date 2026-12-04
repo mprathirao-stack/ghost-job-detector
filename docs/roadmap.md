@@ -10,7 +10,7 @@ Progress is tracked on GitHub: [milestones](https://github.com/mprathirao-stack/
 | M4. Green flags       | Signs of a real opening (named hiring manager, interview steps, start date) lower the score                                                                  | Started: the three named signs ship, −10 each; more signs (a named team, a requisition number) to come |
 | M5. Feedback          | A "this flag was wrong" button, to see which rules people disagree with and tune weights                                                                     | Planned                                                                                                |
 | M6. AI second opinion | An optional language-model read on top of the rules, shown separately and never replacing them                                                               | Planned                                                                                                |
-| M7. Hosted demo       | Deploy to Cloudflare Workers                                                                                                                                 | Live at [ghostjobs.mprathi.com](https://ghostjobs.mprathi.com) |
+| M7. Hosted demo       | Deploy to Cloudflare Workers                                                                                                                                 | Live at [ghostjobs.mprathi.com](https://ghostjobs.mprathi.com)                                         |
 
 ## What I'd do differently
 
