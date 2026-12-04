@@ -157,3 +157,73 @@ describe("bandFor", () => {
 		expect(bandFor(60)).toBe("high");
 	});
 });
+
+describe("false positives and edge cases", () => {
+	it("no-pay-range: a 401k or a funding round is not a pay figure", () => {
+		const noPay = goodText.replace("Pay range: $150,000 - $180,000 a year plus bonus.", "");
+		expect(flagIds(posting({ text: `${noPay} Benefits include a 401k match.` }))).toContain("no-pay-range");
+		expect(flagIds(posting({ text: `${noPay} We raised $40 million last year.` }))).toContain("no-pay-range");
+		const coded = goodText.replace("$150,000 - $180,000", "150,000 - 180,000 USD");
+		expect(flagIds(posting({ text: coded }))).not.toContain("no-pay-range");
+	});
+
+	it("evergreen-wording: ordinary uses of 'ongoing basis' and 'Evergreen' don't count", () => {
+		const text = `${goodText} You will support the Evergreen claims system on an ongoing basis.`;
+		expect(flagIds(posting({ text }))).not.toContain("evergreen-wording");
+		const real = `${goodText} We accept applications on an ongoing basis.`;
+		expect(flagIds(posting({ text: real }))).toContain("evergreen-wording");
+	});
+
+	it("phrases still match across line breaks and any kind of hyphen", () => {
+		const text = `${goodText} Join our talent\npool. We are fast paced, want a self‑starter who will wear many hats.`;
+		const ids = flagIds(posting({ text }));
+		expect(ids).toContain("evergreen-wording");
+		expect(ids).toContain("generic-buzzwords");
+	});
+
+	it("experience-mismatch: only counts years of experience, and uses the lower end of a range", () => {
+		const history = `${goodText} A junior role at a firm founded 25 years ago.`;
+		expect(flagIds(posting({ text: history }))).not.toContain("experience-mismatch");
+		const range = `${goodText} This is an entry-level role. Requires 3-5 years of experience.`;
+		const flag = scoreGhostRisk(posting({ text: range }), today).flags.find(
+			(f) => f.id === "experience-mismatch",
+		);
+		expect(flag?.reason).toContain("3+ years");
+	});
+
+	it("hidden-company: 'a leading firm' only counts when no company is named", () => {
+		const text = `${goodText} Acme Health is a leading firm in health insurance.`;
+		expect(flagIds(posting({ text }))).not.toContain("hidden-company");
+		expect(flagIds(posting({ company: undefined, text: text.replaceAll("Acme Health", "We") }))).toContain(
+			"hidden-company",
+		);
+		const agency = `${goodText} Our client is hiring.`;
+		expect(flagIds(posting({ text: agency }))).toContain("hidden-company");
+	});
+
+	it("no-location: 'on site', 'in office' and 'work from home' count as a location", () => {
+		for (const where of ["on site three days a week", "in office", "work from home"]) {
+			const text = goodText.replace("Chicago, IL (hybrid)", where);
+			expect(flagIds(posting({ text }))).not.toContain("no-location");
+		}
+	});
+
+	it("too-short: says '1 word', not '1 words'", () => {
+		const text = "x".repeat(60);
+		const flag = scoreGhostRisk(posting({ text }), today).flags.find((f) => f.id === "too-short");
+		expect(flag?.reason).toContain("only 1 word.");
+	});
+
+	it("warns when a posting isn't in English, since the rules only read English", () => {
+		expect(scoreGhostRisk(posting(), today).notice).toBeUndefined();
+		const chinese = "这是一个数据平台项目经理的职位描述，薪资面议。".repeat(10);
+		expect(scoreGhostRisk(posting({ text: chinese }), today).notice).toContain("English");
+		const spanish =
+			"Buscamos un gerente de programas técnicos para nuestro equipo de datos en Madrid. Ofrecemos un salario competitivo, horario flexible y formación continua. Requisitos: cinco años de experiencia en proyectos de datos y buen nivel de inglés.";
+		expect(scoreGhostRisk(posting({ text: spanish }), today).notice).toContain("English");
+	});
+
+	it("a future posting date is not flagged as stale", () => {
+		expect(flagIds(posting({ postedOn: "2027-03-01" }))).not.toContain("stale-posting");
+	});
+});

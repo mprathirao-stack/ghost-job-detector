@@ -8,6 +8,10 @@ import { z } from "zod";
 const blankToUndefined = (value: unknown) =>
 	typeof value === "string" && value.trim() === "" ? undefined : value;
 
+/** The posting text's length limits, in characters (the page shows a counter against the maximum). */
+export const MIN_TEXT = 50;
+export const MAX_TEXT = 20_000;
+
 /** What someone may submit. The server checks it again, whatever the page did. */
 export const PostingInput = z.object({
 	company: z.preprocess(
@@ -18,8 +22,8 @@ export const PostingInput = z.object({
 	text: z
 		.string()
 		.trim()
-		.min(50, "Paste the whole posting (at least a few sentences)")
-		.max(20_000, "That's longer than any real posting; paste just the job description"),
+		.min(MIN_TEXT, "Paste the whole posting (at least a few sentences)")
+		.max(MAX_TEXT, "That's longer than any real posting; paste just the job description"),
 	timesReposted: z.preprocess(
 		blankToUndefined,
 		z.coerce
@@ -53,6 +57,24 @@ type Rule = (posting: Posting, today: Date) => Flag | null;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * Text for phrase matching: lower case, every kind of hyphen and run of whitespace (line breaks
+ * included) turned into one space, so "talent\npool" and "fast-paced" match "talent pool" and
+ * "fast paced".
+ */
+export function normalize(text: string): string {
+	return text
+		.toLowerCase()
+		.replace(/[-\u2010-\u2015\s]+/g, " ")
+		.trim();
+}
+
+/** The phrases from `phrases` that appear in `text` (both compared after `normalize`). */
+function findPhrases(text: string, phrases: string[]): string[] {
+	const haystack = ` ${normalize(text)} `;
+	return phrases.filter((phrase) => haystack.includes(normalize(phrase)));
+}
+
 const stalePosting: Rule = ({ postedOn }, today) => {
 	if (!postedOn) return null;
 	const days = Math.floor((today.getTime() - Date.parse(`${postedOn}T00:00:00Z`)) / DAY_MS);
@@ -75,9 +97,19 @@ const reposted: Rule = ({ timesReposted }) => {
 	};
 };
 
+/**
+ * A pay figure: a currency sign or code next to a number ("$150,000", "150,000 USD") or a
+ * "150k"-style amount. Not a 401k plan, and not a funding round ("$40 million").
+ */
+export function hasPayFigure(text: string): boolean {
+	const money =
+		/(?:[$£€₹]\s?\d[\d,.]*|\b(?:usd|eur|gbp|cad|aud|inr)\s?\d[\d,.]*|\d[\d,.]*\s?(?:usd|eur|gbp|cad|aud|inr)\b)(\s*(?:m|bn?|million|billion)\b)?/gi;
+	for (const match of text.matchAll(money)) if (!match[1]) return true;
+	return /\b(?!40[13]k)\d{2,3}\s?k\b/i.test(text);
+}
+
 const noPayRange: Rule = ({ text }) => {
-	const hasPay = /[$£€]\s?\d/.test(text) || /\b\d{2,3}\s?k\b/i.test(text);
-	if (hasPay) return null;
+	if (hasPayFigure(text)) return null;
 	return {
 		id: "no-pay-range",
 		reason:
@@ -96,14 +128,17 @@ const EVERGREEN_PHRASES = [
 	"future consideration",
 	"may not be an active",
 	"not currently open",
-	"evergreen",
-	"ongoing basis",
+	"evergreen role",
+	"evergreen position",
+	"evergreen posting",
+	"evergreen requisition",
+	"applications on an ongoing basis",
+	"hiring on an ongoing basis",
 	"pipeline of candidates",
 ];
 
 const evergreenWording: Rule = ({ text }) => {
-	const lower = text.toLowerCase();
-	const found = EVERGREEN_PHRASES.filter((phrase) => lower.includes(phrase));
+	const found = findPhrases(text, EVERGREEN_PHRASES);
 	if (found.length === 0) return null;
 	return {
 		id: "evergreen-wording",
@@ -129,8 +164,7 @@ const BUZZWORDS = [
 ];
 
 const genericBuzzwords: Rule = ({ text }) => {
-	const lower = text.toLowerCase();
-	const found = BUZZWORDS.filter((phrase) => lower.includes(phrase));
+	const found = findPhrases(text, BUZZWORDS);
 	if (found.length < 3) return null;
 	return {
 		id: "generic-buzzwords",
@@ -145,14 +179,16 @@ const tooShort: Rule = ({ text }) => {
 	if (words >= 150) return null;
 	return {
 		id: "too-short",
-		reason: `It's only ${words} words. A team that is really hiring usually describes the work, the team and what success looks like.`,
+		reason: `It's only ${words} word${words === 1 ? "" : "s"}. A team that is really hiring usually describes the work, the team and what success looks like.`,
 		title: "Very little detail",
 		weight: 15,
 	};
 };
 
 const noLocation: Rule = ({ text }) => {
-	const hasArrangement = /\b(remote|hybrid|on-?site|in-office|relocat\w*)\b/i.test(text);
+	const hasArrangement = /\b(remote|hybrid|on[- ]?site|in[- ]office|work from home|wfh|relocat\w*)\b/i.test(
+		text,
+	);
 	const hasCityState = /\b[A-Z][a-z]+,\s?[A-Z]{2}\b/.test(text);
 	if (hasArrangement || hasCityState) return null;
 	return {
@@ -164,11 +200,12 @@ const noLocation: Rule = ({ text }) => {
 	};
 };
 
-const hiddenCompany: Rule = ({ text }) => {
+const hiddenCompany: Rule = ({ company, text }) => {
+	// "Our client" hides the employer whoever posted it. "A leading firm" only does when no company
+	// is named anywhere: "Acme is a leading firm" is just a boast.
 	const match =
-		/\b(confidential (client|company)|undisclosed (client|company)|our client|a leading (company|firm|organization))\b/i.exec(
-			text,
-		);
+		/\b(confidential (client|company)|undisclosed (client|company)|our client)\b/i.exec(text) ??
+		(company ? null : /\ba leading (company|firm|organization)\b/i.exec(text));
 	if (!match) return null;
 	return {
 		id: "hidden-company",
@@ -180,7 +217,10 @@ const hiddenCompany: Rule = ({ text }) => {
 
 const experienceMismatch: Rule = ({ text }) => {
 	if (!/\b(entry[- ]level|junior)\b/i.test(text)) return null;
-	const years = [...text.matchAll(/(\d+)\s*\+?\s*years/gi)].map((m) => Number(m[1]));
+	// "7+ years of product experience", "3-5 years' experience": the first number is the minimum.
+	// "Founded 25 years ago" is not about experience, so the word must follow closely.
+	const asked = /\b(\d{1,2})\s*(?:(?:-|–|to)\s*\d{1,2}\s*)?\+?\s*(?:years?|yrs)\b[^.\n]{0,40}?\bexperience/gi;
+	const years = [...text.matchAll(asked)].map((m) => Number(m[1]));
 	const most = Math.max(0, ...years);
 	if (most < 3) return null;
 	return {
@@ -203,6 +243,42 @@ const RULES: Rule[] = [
 	experienceMismatch,
 ];
 
+const ENGLISH_WORDS = new Set([
+	"the",
+	"and",
+	"of",
+	"to",
+	"you",
+	"with",
+	"for",
+	"will",
+	"our",
+	"is",
+	"are",
+	"we",
+	"your",
+	"this",
+]);
+
+/**
+ * A rough guess that a posting isn't in English, which the rules' phrases are written in: most
+ * letters aren't A to Z (Chinese, Hindi, Arabic...), or almost none of the words are common
+ * English ones like "the", "and", "you" (Spanish, German...). In English they make up about a
+ * fifth of the words.
+ */
+export function looksNonEnglish(text: string): boolean {
+	const letters = text.match(/\p{L}/gu)?.length ?? 0;
+	const latin = text.match(/[a-z]/gi)?.length ?? 0;
+	if (letters > 0 && latin / letters < 0.5) return true;
+	const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+	if (words.length < 20) return false;
+	const english = words.filter((word) => ENGLISH_WORDS.has(word)).length;
+	return english / words.length < 0.05;
+}
+
+export const NON_ENGLISH_NOTICE =
+	"This posting doesn't look like it's in English. The rules only read English, so the score may be wrong: treat it with care.";
+
 /** Run every rule. `today` is passed in so tests give the same answer every day. */
 export function scoreGhostRisk(posting: Posting, today: Date) {
 	const flags = RULES.map((rule) => rule(posting, today))
@@ -212,5 +288,6 @@ export function scoreGhostRisk(posting: Posting, today: Date) {
 		100,
 		flags.reduce((sum, flag) => sum + flag.weight, 0),
 	);
-	return { band: bandFor(score), flags, score };
+	const notice = looksNonEnglish(posting.text) ? NON_ENGLISH_NOTICE : undefined;
+	return { band: bandFor(score), flags, notice, score };
 }
