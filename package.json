@@ -19,6 +19,7 @@
 		"check": "biome check --error-on-warnings . && bun run typecheck && bun test && cf deploy --dry-run"
 	},
 	"dependencies": {
+		"@fontsource-variable/bricolage-grotesque": "^5.3.1",
 		"@tailwindcss/vite": "^4.1.18",
 		"@tanstack/react-router": "1.170.46",
 		"@tanstack/react-start": "1.170.0",
