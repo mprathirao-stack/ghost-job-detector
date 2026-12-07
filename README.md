@@ -12,7 +12,8 @@ for anyone who wants to check a posting before they publish it.
 
 **Try it live at [ghostjobs.mprathi.com](https://ghostjobs.mprathi.com)**, or run it locally in 60 seconds with the commands [below](#run-it-in-60-seconds). The
 "Try a sample" buttons load three made-up postings (healthy, mixed, likely ghost job). Nothing you
-paste leaves your browser.
+paste leaves your browser unless you save a check, and then only the result is kept: **Save and
+share** gives a link (`/c/<id>`) anyone can open for 90 days.
 
 ## Why I built this
 
@@ -37,7 +38,8 @@ black-box scores; input validation; and privacy by design.
 | **Every flag carries its reason**                                                             | A bare number asks for blind trust. "It has been up for 95 days, and most roles close within a month or two" can be checked.          | More text to read, and reasons must stay honest as the rules change.                                                    |
 | **Score = red weights minus green weights, kept to 0–100** (0–29 low, 30–59 medium, 60+ high) | Anyone can check the arithmetic by adding the numbers next to each flag.                                                              | Weights are judgment calls, not fitted to outcome data; flags are treated as independent.                               |
 | **Green flags weigh less than the strongest red ones**                                        | Signs of a real opening (a named manager, interview steps, a start date) should soften a score, not hide a stale talent-pool posting. | Three green rules (−10 each) can take at most 30 points off.                                                            |
-| **Runs in the browser, stores nothing**                                                       | People paste postings they may be applying to. Keeping the text on their machine is the simplest privacy promise to keep.             | No saved history or shareable links yet; that needs a database and is the next milestone.                               |
+| **Runs in the browser, stores nothing**                                                       | People paste postings they may be applying to. Keeping the text on their machine is the simplest privacy promise to keep.             | Sharing needs a server; see the next row.                                                                               |
+| **Saved checks keep the result, not the posting**                                             | A shared link should show what the rules said, so the server scores the posting again itself and stores only the result (D14).        | The posting is sent to the server when saving (then dropped). Links expire after 90 days; a cap of 1,000 saves a day.   |
 | **Synthetic samples only**                                                                    | Labelling a real company's posting a "ghost job" would accuse a real employer.                                                        | The samples are tidier than real postings.                                                                              |
 
 Each decision is written up in [`docs/decisions.md`](docs/decisions.md).
@@ -59,10 +61,15 @@ Each decision is written up in [`docs/decisions.md`](docs/decisions.md).
   pay figure, a company called "Evergreen" or support "on an ongoing basis" no longer reads as
   talent-pool wording, and "founded 25 years ago" no longer counts as years of experience. Postings
   that don't look like English get a warning, because the rules only read English.
-- **Quality:** 45 unit tests (every rule has a test that fires it and one that doesn't), 14
+- **Saved checks:** a result can be saved to Cloudflare D1 and shared by link. The server scores
+  the posting again, stores only the result under a random 12-character id, and refuses more than 5
+  saves a minute per visitor or 1,000 a day overall, so the free tier can't be used up. Database
+  tests run on a real local D1, including "the posting text is never stored" and "an expired check
+  is not found".
+- **Quality:** 60 unit tests (every rule has a test that fires it and one that doesn't), 18
   browser tests with Playwright that click through the samples, copying a result, editing after a
-  check, the explainer, the error message and phone width, and check accessibility with axe in
-  light and dark mode. Lint (Biome), strict types and a production build run in `bun run check`.
+  check, saving a check and opening its link in a fresh browser, the explainer, the error message
+  and phone width, and check accessibility with axe in light and dark mode. Lint (Biome), strict types and a production build run in `bun run check`.
 
 <img src="docs/img/healthy-dark.png" alt="The synthetic healthy sample in dark mode: 0 out of 100, low risk, no red flags, and three signs of a real opening" width="70%">
 
@@ -72,7 +79,7 @@ hint, not a verdict.
 ## Tech stack
 
 TypeScript (strict) · React 19 · TanStack Start and Router · Tailwind CSS · shadcn/ui · zod ·
-Cloudflare Workers · Bun · Biome · Playwright and axe
+Cloudflare Workers and D1 (SQLite) · Bun · Biome · Playwright and axe
 
 ## Run it in 60 seconds
 
@@ -109,11 +116,16 @@ flowchart LR
 - **`src/routes/index.tsx`**: the page. The form on the left, the result (`components/result-card.tsx`)
   on the right, the explainer (`components/how-it-scores.tsx`) below. The rules run in the browser
   when you press "Check this posting".
+- **Saved checks:** `components/save-share.tsx` calls the `saveCheck` server function
+  (`src/server/saved-checks.ts`). It checks the limits (`src/lib/save-guard.ts`), scores the posting
+  again, and stores the result through `src/server/saved-checks-data.ts` (plain SQL against D1,
+  tested on a local D1). `src/routes/c.$id.tsx` shows a saved check; an unknown or expired id is a
+  404. The table is in `migrations/0001_saved_checks.sql`.
 - **`e2e/`**: the browser tests.
 
 ## What's next
 
-See [`docs/roadmap.md`](docs/roadmap.md): saved checks with shareable links, more green flags, a
+See [`docs/roadmap.md`](docs/roadmap.md): more green flags, a
 "this flag was wrong" button to tune the weights, and an optional AI second opinion shown next to the
 rules.
 

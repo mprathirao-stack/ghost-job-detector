@@ -76,3 +76,17 @@ hand-drawn version because it had more life. Teal means "a real opening" and is 
 brand colour, so low risk never reads as "the app's colour". The risk bands are also drawn, from a
 solid posting to a dotted ghost, with the band's name under each picture so colour is never the only
 cue. Trade-off: a PNG logo instead of SVG (a few KB more, and it can't change colour with the theme).
+
+**D14. A saved check keeps the result, never the posting.** Sharing a result needs a server, so
+"Save and share" sends the form to a server function. The server scores the posting again itself,
+rather than storing a score sent by the page, so a link on this domain can't show a made-up result.
+It stores only the score, band, flags with their reasons (which can quote a few words), the company
+if given and the date, under a random 12-character id (60 bits: not guessable or countable), in
+Cloudflare D1. The page says exactly what is kept before the button is pressed. Links expire after
+90 days; expired rows are deleted on the next save, so no scheduled job is needed. Everything stays
+on the free tier: Cloudflare's rate-limit binding allows 5 saves a minute per visitor (a hashed IP,
+counted per location, so it's a brake) and the app refuses more than 1,000 saves a day overall,
+the hard limit that keeps D1 well inside its free allowance. Saved pages are kept out of search
+engines. Trade-offs: the "nothing leaves your browser" promise now has an exception, stated on the
+page and in the footer; a saved result doesn't change if the rules improve later (it is dated); and
+nobody can delete a check before it expires, since there are no accounts.
