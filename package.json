@@ -16,7 +16,8 @@
 		"test:e2e": "playwright test",
 		"lint": "biome check --error-on-warnings .",
 		"format": "biome check --write .",
-		"check": "biome check --error-on-warnings . && bun run typecheck && bun test && cf deploy --dry-run"
+		"check": "biome check --error-on-warnings . && bun run typecheck && bun test && cf deploy --dry-run",
+		"db:migrate:remote": "cf d1 migrations apply"
 	},
 	"dependencies": {
 		"@fontsource-variable/bricolage-grotesque": "^5.3.1",
