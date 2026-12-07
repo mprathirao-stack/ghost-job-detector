@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { HowItScores } from "#/components/how-it-scores";
 import { ResultCard } from "#/components/result-card";
+import { SaveShare } from "#/components/save-share";
 import { Backdrop } from "#/components/site/backdrop";
 import { Eyebrow } from "#/components/site/eyebrow";
 import { Button } from "#/components/ui/button";
@@ -13,7 +14,8 @@ import { daysBefore, SAMPLES } from "#/lib/samples";
 import { cn } from "#/lib/utils";
 
 // The whole app is this page: a form on the left, the score and its reasons on the right.
-// The rules run in the browser, so the posting someone pastes is never sent anywhere.
+// The rules run in the browser. The posting is only sent if someone saves a check: the server
+// scores it again, keeps the result and drops the text.
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -103,7 +105,8 @@ function Home() {
 					</h1>
 					<p className="mt-5 max-w-2xl text-lg text-muted-foreground leading-relaxed">
 						Paste a job posting and get a ghost-job risk score, with a plain-English reason behind every red
-						flag. Nothing you paste leaves your browser.
+						flag. Nothing you paste leaves your browser unless you save a check, and then only the result is
+						kept.
 					</p>
 				</div>
 
@@ -191,7 +194,10 @@ function Home() {
 
 					<div ref={resultRef} aria-live="polite" className="scroll-mt-6">
 						{result ? (
-							<ResultCard key={checks} result={result} outOfDate={outOfDate} />
+							<>
+								<ResultCard key={checks} result={result} outOfDate={outOfDate} />
+								<SaveShare key={`save-${checks}`} fields={checkedFields} outOfDate={outOfDate} />
+							</>
 						) : (
 							<div className="rounded-3xl border border-dashed p-7 text-muted-foreground">
 								<img
