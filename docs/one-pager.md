@@ -29,7 +29,8 @@ hand is slow and inconsistent.
 **In:** paste a posting plus optional date posted, times reposted and company; nine red-flag rules
 and three green-flag rules, each with a weight and a plain-English reason; a 0 to 100 score with
 low / medium / high bands; a "How the score works" explainer; copy the result as text; three
-synthetic sample postings; everything runs in the browser, nothing is stored or sent.
+synthetic sample postings; everything runs in the browser, nothing is stored or sent unless the
+visitor saves a check (then only the result is kept, for 90 days, behind a random link).
 
-**Not now:** saved checks with shareable links, AI scoring, fetching a posting from a URL,
+**Not now:** AI scoring, fetching a posting from a URL,
 accounts, a browser extension. See [`roadmap.md`](roadmap.md).
