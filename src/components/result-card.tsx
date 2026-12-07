@@ -1,5 +1,6 @@
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
+import { RiskScale } from "#/components/risk-scale";
 import { Button } from "#/components/ui/button";
 import { type Band, type GhostResult, RED_RULE_COUNT } from "#/lib/ghost-rules";
 import { BAND_LABEL, resultAsText } from "#/lib/result-text";
@@ -7,7 +8,7 @@ import { SITE_URL } from "#/lib/site";
 import { cn } from "#/lib/utils";
 
 const BAND_STYLE: Record<Band, string> = {
-	low: "border-brand/30 bg-brand/5 text-brand",
+	low: "border-real/30 bg-real/5 text-foreground",
 	medium: "border-chart-3/40 bg-chart-3/10 text-foreground",
 	high: "border-chart-4/40 bg-chart-4/10 text-foreground",
 };
@@ -39,19 +40,23 @@ export function ResultCard({ result, outOfDate }: { result: GhostResult; outOfDa
 				{outOfDate && "You've edited the posting. Check again to update the score."}
 			</p>
 			<div className={cn("transition-opacity", outOfDate && "opacity-60")}>
-				<div className="flex items-end justify-between gap-4">
+				<div className="flex flex-wrap items-end justify-between gap-4">
 					<div>
 						<h2 className="text-[13px] text-muted-foreground">Ghost-job risk</h2>
-						<p className="font-semibold text-5xl tabular-nums tracking-tight">
+						<p className="font-display font-semibold text-5xl tabular-nums tracking-tight">
 							{result.score}
 							<span className="text-2xl text-muted-foreground">/100</span>
 						</p>
+						<span
+							className={cn(
+								"mt-2 inline-block rounded-full border px-3 py-1 font-semibold text-sm",
+								BAND_STYLE[result.band],
+							)}
+						>
+							{BAND_LABEL[result.band]}
+						</span>
 					</div>
-					<span
-						className={cn("rounded-full border px-3 py-1 font-semibold text-sm", BAND_STYLE[result.band])}
-					>
-						{BAND_LABEL[result.band]}
-					</span>
+					<RiskScale band={result.band} />
 				</div>
 
 				{result.notice && (
@@ -84,10 +89,10 @@ export function ResultCard({ result, outOfDate }: { result: GhostResult; outOfDa
 						<h3 className="mt-6 font-semibold text-sm">Signs of a real opening</h3>
 						<ul aria-label="Signs of a real opening" className="mt-3 space-y-3">
 							{result.greenFlags.map((flag) => (
-								<li key={flag.id} className="rounded-2xl border border-brand/30 bg-brand/5 p-4">
+								<li key={flag.id} className="rounded-2xl border border-real/30 bg-real/5 p-4">
 									<div className="flex items-baseline justify-between gap-3">
 										<p className="font-semibold">{flag.title}</p>
-										<p className="text-brand text-xs tabular-nums">−{flag.weight}</p>
+										<p className="text-real text-xs tabular-nums">−{flag.weight}</p>
 									</div>
 									<p className="mt-1 text-muted-foreground text-sm leading-relaxed">{flag.reason}</p>
 								</li>

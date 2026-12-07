@@ -122,7 +122,7 @@ test("the theme button reaches dark mode", async ({ page }) => {
 
 test("an unknown address shows the not-found page", async ({ page }) => {
 	await page.goto("/no-such-page");
-	await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page doesn't exist");
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page is a ghost");
 	await page.getByRole("link", { name: "Back to the home page" }).click();
 	await expect(page).toHaveURL("/");
 });

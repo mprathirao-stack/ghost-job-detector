@@ -94,11 +94,11 @@ function Home() {
 
 	return (
 		<section className="relative isolate overflow-hidden px-6 pt-12 pb-24 md:pt-16">
-			<Backdrop variant="grid" />
+			<Backdrop variant="postings" />
 			<div className="mx-auto max-w-6xl">
 				<div className="max-w-3xl">
 					<Eyebrow>Ghost Job Detector</Eyebrow>
-					<h1 className="mt-4 text-balance font-medium text-4xl leading-[1.05] tracking-tight md:text-5xl">
+					<h1 className="mt-4 text-balance font-display font-semibold text-4xl leading-[1.05] tracking-tight md:text-6xl">
 						Is this job really open?
 					</h1>
 					<p className="mt-5 max-w-2xl text-lg text-muted-foreground leading-relaxed">
@@ -194,7 +194,14 @@ function Home() {
 							<ResultCard key={checks} result={result} outOfDate={outOfDate} />
 						) : (
 							<div className="rounded-3xl border border-dashed p-7 text-muted-foreground">
-								<p className="font-semibold text-foreground">The score shows up here</p>
+								<img
+									src="/ghost-inspecting.webp"
+									alt=""
+									width={560}
+									height={484}
+									className="mx-auto mb-5 w-56 rounded-2xl bg-white p-2"
+								/>
+								<p className="font-display font-semibold text-foreground text-lg">The score shows up here</p>
 								<p className="mt-2 text-sm leading-relaxed">
 									{RED_RULE_COUNT} rules look for the common signs of a ghost job: an old or reposted listing,
 									no pay range, no location, "talent pool" wording, a hidden employer, filler instead of
