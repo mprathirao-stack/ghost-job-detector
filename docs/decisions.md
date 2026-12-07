@@ -66,3 +66,13 @@ its top edge says to check again, and "Copy result" is turned off, so an old sco
 shared as the current one. The note sits over the card's border so nothing moves. Trade-off: the
 dimmed text is low-contrast on purpose (WCAG exempts inactive content); the browser test checks it
 with every axe rule except contrast.
+
+**D13. Its own look, one of a family.** The demo started on the same starter theme as the
+résumé-gap demo, so the two looked identical. It now has its own: a "posting ghost" mascot (a job
+posting whose hem has turned into a ghost), dusk indigo with a night-sky dark mode, and a heading
+font with some character (Bricolage Grotesque, OFL). The mascot and the empty-result illustration
+were made with a local image model; I kept the generated art (background removed) over a cleaner
+hand-drawn version because it had more life. Teal means "a real opening" and is kept apart from the
+brand colour, so low risk never reads as "the app's colour". The risk bands are also drawn, from a
+solid posting to a dotted ghost, with the band's name under each picture so colour is never the only
+cue. Trade-off: a PNG logo instead of SVG (a few KB more, and it can't change colour with the theme).
