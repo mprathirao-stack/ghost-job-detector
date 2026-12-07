@@ -1,67 +1,70 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@fontsource-variable/bricolage-grotesque";
 
 /* Dark mode is a `dark` class on <html>, set before first paint by the script in __root.tsx. */
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn/ui neutral theme plus the house accents. Change the colours here; every component reads
-   these variables. --brand is the one accent colour (see the design skill); chart-1..5 are the
-   category colours, the same hue in light and dark so a colour keeps its meaning. */
+/* The app's palette: dusk indigo, with a night-sky dark mode. Every component reads these variables.
+   --brand is the one accent colour (see the design skill); --real (teal) means "a real opening"
+   (low risk, green flags); chart-3 (amber) and chart-4 (coral) are medium and high risk. */
 :root {
 	--radius: 0.625rem;
-	--brand: oklch(0.52 0.13 155); /* dark enough for small text on white (WCAG AA) */
+	--brand: oklch(0.47 0.17 285); /* dusk indigo; AA for small text on white */
 	--brand-foreground: oklch(0.985 0 0);
+	--real: oklch(0.5 0.1 170); /* "a real opening": low risk and green flags */
 	--chart-1: oklch(0.6 0.12 185);
 	--chart-2: oklch(0.56 0.2 290);
 	--chart-3: oklch(0.72 0.16 75);
 	--chart-4: oklch(0.64 0.19 30);
 	--chart-5: oklch(0.6 0.14 235);
 	--background: oklch(1 0 0);
-	--foreground: oklch(0.145 0 0);
+	--foreground: oklch(0.18 0.03 285);
 	--card: oklch(1 0 0);
-	--card-foreground: oklch(0.145 0 0);
+	--card-foreground: oklch(0.18 0.03 285);
 	--popover: oklch(1 0 0);
-	--popover-foreground: oklch(0.145 0 0);
-	--primary: oklch(0.205 0 0);
+	--popover-foreground: oklch(0.18 0.03 285);
+	--primary: oklch(0.3 0.11 285);
 	--primary-foreground: oklch(0.985 0 0);
-	--secondary: oklch(0.97 0 0);
-	--secondary-foreground: oklch(0.205 0 0);
-	--muted: oklch(0.97 0 0);
-	--muted-foreground: oklch(0.5 0 0); /* AA on white and on the tinted panels */
-	--accent: oklch(0.97 0 0);
-	--accent-foreground: oklch(0.205 0 0);
+	--secondary: oklch(0.965 0.012 285);
+	--secondary-foreground: oklch(0.3 0.11 285);
+	--muted: oklch(0.965 0.012 285);
+	--muted-foreground: oklch(0.5 0.03 285); /* AA on white and on the tinted panels */
+	--accent: oklch(0.955 0.02 285);
+	--accent-foreground: oklch(0.3 0.11 285);
 	--destructive: oklch(0.577 0.245 27.325);
-	--border: oklch(0.922 0 0);
-	--input: oklch(0.922 0 0);
-	--ring: oklch(0.708 0 0);
+	--border: oklch(0.915 0.015 285);
+	--input: oklch(0.9 0.02 285);
+	--ring: oklch(0.62 0.14 285);
 }
 
 .dark {
-	--brand: oklch(0.72 0.15 155);
-	--brand-foreground: oklch(0.145 0 0);
+	--brand: oklch(0.78 0.12 285);
+	--brand-foreground: oklch(0.18 0.04 285);
+	--real: oklch(0.78 0.11 170);
 	--chart-1: oklch(0.72 0.12 185);
 	--chart-2: oklch(0.7 0.18 290);
 	--chart-3: oklch(0.8 0.15 75);
 	--chart-4: oklch(0.74 0.17 30);
 	--chart-5: oklch(0.72 0.13 235);
-	--background: oklch(0.145 0 0);
-	--foreground: oklch(0.985 0 0);
-	--card: oklch(0.205 0 0);
-	--card-foreground: oklch(0.985 0 0);
-	--popover: oklch(0.205 0 0);
-	--popover-foreground: oklch(0.985 0 0);
-	--primary: oklch(0.922 0 0);
-	--primary-foreground: oklch(0.205 0 0);
-	--secondary: oklch(0.269 0 0);
+	--background: oklch(0.16 0.03 285); /* night sky */
+	--foreground: oklch(0.97 0.01 285);
+	--card: oklch(0.2 0.035 285);
+	--card-foreground: oklch(0.97 0.01 285);
+	--popover: oklch(0.2 0.035 285);
+	--popover-foreground: oklch(0.97 0.01 285);
+	--primary: oklch(0.86 0.07 285);
+	--primary-foreground: oklch(0.2 0.05 285);
+	--secondary: oklch(0.26 0.04 285);
 	--secondary-foreground: oklch(0.985 0 0);
-	--muted: oklch(0.269 0 0);
-	--muted-foreground: oklch(0.708 0 0);
-	--accent: oklch(0.269 0 0);
+	--muted: oklch(0.26 0.04 285);
+	--muted-foreground: oklch(0.75 0.03 285);
+	--accent: oklch(0.28 0.05 285);
 	--accent-foreground: oklch(0.985 0 0);
 	--destructive: oklch(0.704 0.191 22.216);
 	--border: oklch(1 0 0 / 10%);
 	--input: oklch(1 0 0 / 15%);
-	--ring: oklch(0.556 0 0);
+	--ring: oklch(0.6 0.12 285);
 }
 
 @theme inline {
@@ -89,6 +92,8 @@
 	--color-ring: var(--ring);
 	--color-brand: var(--brand);
 	--color-brand-foreground: var(--brand-foreground);
+	--color-real: var(--real);
+	--font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
 	--color-chart-1: var(--chart-1);
 	--color-chart-2: var(--chart-2);
 	--color-chart-3: var(--chart-3);

@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, ScriptOnce, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { NotFound } from "#/components/site/not-found";
+import { SiteFooter } from "#/components/site-footer";
 import { SiteHeader } from "#/components/site-header";
 import { SITE_DESCRIPTION, SITE_IMAGE_ALT, SITE_NAME, SITE_URL } from "#/lib/site";
 import { themeScript } from "#/lib/theme";
@@ -13,7 +14,7 @@ export const Route = createRootRoute({
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
 			{ title: SITE_NAME },
 			{ name: "description", content: SITE_DESCRIPTION },
-			{ name: "theme-color", content: "#007e46" },
+			{ name: "theme-color", content: "#3b2a8f" },
 			{ property: "og:type", content: "website" },
 			{ property: "og:site_name", content: SITE_NAME },
 			{ property: "og:title", content: SITE_NAME },
@@ -27,7 +28,8 @@ export const Route = createRootRoute({
 		],
 		links: [
 			{ rel: "stylesheet", href: appCss },
-			{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+			{ rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+			{ rel: "icon", href: "/favicon-32.png", type: "image/png", sizes: "32x32" },
 			{ rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
 		],
 	}),
@@ -55,12 +57,13 @@ function RootDocument({ children }: { children: ReactNode }) {
 
 function RootLayout() {
 	return (
-		<div className="min-h-screen">
+		<div className="flex min-h-screen flex-col">
 			<SiteHeader />
 			{/* Full width: each page sets its own width (the landing spans the page, forms stay narrow). */}
-			<main>
+			<main className="flex-1">
 				<Outlet />
 			</main>
+			<SiteFooter />
 		</div>
 	);
 }
