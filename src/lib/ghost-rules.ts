@@ -310,7 +310,27 @@ const startDate: Rule = ({ text }) => {
 	};
 };
 
-const GREEN_RULES: Rule[] = [namedManager, interviewSteps, startDate];
+// "Req ID: R-12345", "Requisition #2026-0457", "Job Req No. JR104233": an id from the employer's
+// hiring system means someone opened and approved this opening. The id must contain a digit, so
+// "an evergreen requisition" (a red flag) never counts here.
+const requisitionNumber: Rule = ({ text }) => {
+	const match =
+		/\b(?:job\s+)?(?:requisition|req)\b\.?\s*(?:id|number|no\.?)?\s*[:#]?\s*(?=[A-Z-]*\d)[A-Z]{0,4}-?\d[\d-]{2,}\b/i.exec(
+			text,
+		);
+	if (!match) return null;
+	return {
+		id: "requisition-number",
+		reason: `It gives a requisition number ("${match[0]}"). That id comes from the employer's hiring system, where an opening is approved before it is posted.`,
+		title: "Gives a requisition number",
+		weight: 10,
+	};
+};
+
+const GREEN_RULES: Rule[] = [namedManager, interviewSteps, startDate, requisitionNumber];
+
+/** Green flags take off at most this many points in total (D8), however many of them fire. */
+export const GREEN_CAP = 30;
 
 const ENGLISH_WORDS = new Set([
 	"the",
@@ -358,13 +378,13 @@ function run(rules: Rule[], posting: Posting, today: Date): Flag[] {
 const total = (flags: Flag[]) => flags.reduce((sum, flag) => sum + flag.weight, 0);
 
 /**
- * Run every rule. The score is the red flags' weights minus the green flags' weights, kept
- * between 0 and 100. `today` is passed in so tests give the same answer every day.
+ * Run every rule. The score is the red flags' weights minus the green flags' weights (at most
+ * GREEN_CAP), kept between 0 and 100. `today` is passed in so tests give the same answer every day.
  */
 export function scoreGhostRisk(posting: Posting, today: Date) {
 	const flags = run(RULES, posting, today);
 	const greenFlags = run(GREEN_RULES, posting, today);
-	const score = Math.max(0, Math.min(100, total(flags) - total(greenFlags)));
+	const score = Math.max(0, Math.min(100, total(flags) - Math.min(GREEN_CAP, total(greenFlags))));
 	const notice = looksNonEnglish(posting.text) ? NON_ENGLISH_NOTICE : undefined;
 	return { band: bandFor(score), flags, greenFlags, notice, score };
 }
@@ -467,5 +487,12 @@ export const RULE_GUIDE: RuleGuide[] = [
 		title: "Gives a start date or timeline",
 		points: "−10",
 		looksFor: '"Starts in January", "a decision within three weeks".',
+	},
+	{
+		id: "requisition-number",
+		kind: "green",
+		title: "Gives a requisition number",
+		points: "−10",
+		looksFor: '"Req ID: R-12345", "Requisition #2026-0457".',
 	},
 ];

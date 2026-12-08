@@ -267,6 +267,31 @@ describe("green flags", () => {
 		expect(greenIds(posting({ text: `${plain} Start date to be agreed.` }))).toEqual([]);
 	});
 
+	it("requisition-number: an id with a digit counts; the word 'requisition' alone doesn't", () => {
+		for (const line of ["Req ID: R-12345", "Requisition #2026-0457", "Job Req No. JR104233", "req 88231"]) {
+			expect(greenIds(posting({ text: `${plain} ${line}` }))).toEqual(["requisition-number"]);
+		}
+		const flag = scoreGhostRisk(posting({ text: `${plain} Req ID: R-12345.` }), today).greenFlags[0];
+		expect(flag?.reason).toContain('("Req ID: R-12345")');
+		for (const line of [
+			"This is an evergreen requisition.",
+			"Requisition approved by finance.",
+			"Requires 5 years of SQL.",
+			"Req: 3+ years",
+		]) {
+			expect(greenIds(posting({ text: `${plain} ${line}` }))).toEqual([]);
+		}
+	});
+
+	it("green flags take off 30 points at most, however many fire", () => {
+		const noPay = goodText.replace("Pay range: $150,000 - $180,000 a year plus bonus.", "");
+		const text = `${noPay} Req ID: R-12345.`;
+		const result = scoreGhostRisk(posting({ postedOn: "2026-08-01", text }), today);
+		expect(result.greenFlags.length).toBe(4);
+		// red: 25 + 15 = 40; green: 4 × 10 = 40, capped at 30
+		expect(result.score).toBe(10);
+	});
+
 	it("each green flag takes its weight off the score, which never goes below 0", () => {
 		const noPay = goodText.replace("Pay range: $150,000 - $180,000 a year plus bonus.", "");
 		const result = scoreGhostRisk(posting({ postedOn: "2026-08-01", text: noPay }), today);
