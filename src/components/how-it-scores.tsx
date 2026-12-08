@@ -11,9 +11,9 @@ export function HowItScores() {
 			<summary className="cursor-pointer font-semibold">How the score works</summary>
 			<p className="mt-4 max-w-3xl text-muted-foreground text-sm leading-relaxed">
 				Each rule is a small check on the text and the details you give. The score is the red flags' points
-				minus the green flags' points, kept between 0 and 100: 0 to 29 is low risk, 30 to 59 medium, 60 and
-				over high. The weights are judgment calls, not fitted to hiring outcomes, so the score is a hint, not
-				a verdict.
+				minus the green flags' points (at most 30 off in total), kept between 0 and 100: 0 to 29 is low risk,
+				30 to 59 medium, 60 and over high. The weights are judgment calls, not fitted to hiring outcomes, so
+				the score is a hint, not a verdict.
 			</p>
 			{groups.map(({ kind, heading }) => (
 				<div key={kind} className="mt-6">

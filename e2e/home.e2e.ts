@@ -24,8 +24,9 @@ test("the healthy sample has no red flags", async ({ page }) => {
 	await expect(page.getByText("Low risk", { exact: true })).toBeVisible();
 	await expect(page.getByText("No red flags.", { exact: false })).toBeVisible();
 	const green = page.getByRole("list", { name: "Signs of a real opening" });
-	await expect(green.getByRole("listitem")).toHaveCount(3);
+	await expect(green.getByRole("listitem")).toHaveCount(4);
 	await expect(green).toContainText("Says who you'd report to");
+	await expect(green).toContainText("Gives a requisition number");
 });
 
 test("the mixed sample scores medium, with red and green flags side by side", async ({ page }) => {

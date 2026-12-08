@@ -18,6 +18,7 @@ describe("the sample postings", () => {
 		expect(result.greenFlags.map((f) => f.id).sort()).toEqual([
 			"interview-steps",
 			"named-manager",
+			"requisition-number",
 			"start-date",
 		]);
 		expect(result.score).toBe(0);
