@@ -36,10 +36,11 @@ project, for fictional companies, and the tests pin what they score. Real postin
 companies that wrote them, and showing one as a "ghost job" would accuse a real employer.
 Trade-off: the samples are tidier than the postings people will paste.
 
-**D8. Green flags take points off, but less than the strongest red flags.** Three signs of a real
+**D8. Green flags take points off, but less than the strongest red flags.** Signs of a real
 opening each take 10 points off, with their own reason: the posting says who the role reports to,
-lays out two or more interview steps, or gives a start date or decision timeline. They are shown in
-their own list, so a person sees both sides. Capping them at 30 points in total means they can
+lays out two or more interview steps, gives a start date or decision timeline, or (since v1.4) gives
+a requisition number. They are shown in their own list, so a person sees both sides. Capping them at
+30 points in total (`GREEN_CAP`, enforced in code since the fourth rule, so adding signs never weakens it) means they can
 soften a borderline score but can't pull a stale, reposted talent-pool posting out of high risk.
 Trade-off: a ghost posting can copy these phrases; the red flags still count in full.
 

@@ -27,7 +27,7 @@ hand is slow and inconsistent.
 ## Scope
 
 **In:** paste a posting plus optional date posted, times reposted and company; nine red-flag rules
-and three green-flag rules, each with a weight and a plain-English reason; a 0 to 100 score with
+and four green-flag rules (at most 30 points off in total), each with a weight and a plain-English reason; a 0 to 100 score with
 low / medium / high bands; a "How the score works" explainer; copy the result as text; three
 synthetic sample postings; everything runs in the browser, nothing is stored or sent unless the
 visitor saves a check (then only the result is kept, for 90 days, behind a random link).

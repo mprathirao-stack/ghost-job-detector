@@ -37,7 +37,7 @@ black-box scores; input validation; and privacy by design.
 | **Rules, not a model**                                                                        | Each sign is a small tested function. Free to run, the same answer every time, and easy to explain.                                   | Rules only catch patterns someone wrote down. An AI second opinion is on the roadmap as an addition, not a replacement. |
 | **Every flag carries its reason**                                                             | A bare number asks for blind trust. "It has been up for 95 days, and most roles close within a month or two" can be checked.          | More text to read, and reasons must stay honest as the rules change.                                                    |
 | **Score = red weights minus green weights, kept to 0–100** (0–29 low, 30–59 medium, 60+ high) | Anyone can check the arithmetic by adding the numbers next to each flag.                                                              | Weights are judgment calls, not fitted to outcome data; flags are treated as independent.                               |
-| **Green flags weigh less than the strongest red ones**                                        | Signs of a real opening (a named manager, interview steps, a start date) should soften a score, not hide a stale talent-pool posting. | Three green rules (−10 each) can take at most 30 points off.                                                            |
+| **Green flags weigh less than the strongest red ones**                                        | Signs of a real opening (a named manager, interview steps, a start date) should soften a score, not hide a stale talent-pool posting. | Four green rules (−10 each), but together they take at most 30 points off.                                              |
 | **Runs in the browser, stores nothing**                                                       | People paste postings they may be applying to. Keeping the text on their machine is the simplest privacy promise to keep.             | Sharing needs a server; see the next row.                                                                               |
 | **Saved checks keep the result, not the posting**                                             | A shared link should show what the rules said, so the server scores the posting again itself and stores only the result (D14).        | The posting is sent to the server when saving (then dropped). Links expire after 90 days; a cap of 1,000 saves a day.   |
 | **Synthetic samples only**                                                                    | Labelling a real company's posting a "ghost job" would accuse a real employer.                                                        | The samples are tidier than real postings.                                                                              |
@@ -51,9 +51,10 @@ Each decision is written up in [`docs/decisions.md`](docs/decisions.md).
   pay figure (15), under 150 words (15), employer hidden behind "our client" (15), no location or
   work arrangement (10), three or more filler phrases (10), entry-level title asking for 3+ years of
   experience (10).
-- **Three green-flag rules** that take 10 points off each: it says who the role reports to, it lays
-  out two or more interview steps, it gives a start date or decision timeline.
-- **On the three synthetic samples:** the healthy posting has no red flags and all three green
+- **Four green-flag rules** that take 10 points off each, 30 at most in total: it says who the role
+  reports to, it lays out two or more interview steps, it gives a start date or decision timeline,
+  it gives a requisition number from the employer's hiring system.
+- **On the three synthetic samples:** the healthy posting has no red flags and all four green
   ones (0, low); the mixed one has four red flags and one green (35, medium); the likely ghost job
   fires all nine red-flag rules (145 points) and is capped at 100, high risk. All three are pinned by
   tests.
@@ -66,12 +67,12 @@ Each decision is written up in [`docs/decisions.md`](docs/decisions.md).
   saves a minute per visitor or 1,000 a day overall, so the free tier can't be used up. Database
   tests run on a real local D1, including "the posting text is never stored" and "an expired check
   is not found".
-- **Quality:** 60 unit tests (every rule has a test that fires it and one that doesn't), 18
+- **Quality:** 62 unit tests (every rule has a test that fires it and one that doesn't), 18
   browser tests with Playwright that click through the samples, copying a result, editing after a
   check, saving a check and opening its link in a fresh browser, the explainer, the error message
   and phone width, and check accessibility with axe in light and dark mode. Lint (Biome), strict types and a production build run in `bun run check`.
 
-<img src="docs/img/healthy-dark.png" alt="The synthetic healthy sample in dark mode: 0 out of 100, low risk, no red flags, and three signs of a real opening" width="70%">
+<img src="docs/img/healthy-dark.png" alt="The synthetic healthy sample in dark mode: 0 out of 100, low risk, no red flags, and four signs of a real opening" width="70%">
 
 The weights and thresholds are my judgment, not measured from real hiring outcomes; the score is a
 hint, not a verdict.
@@ -125,7 +126,7 @@ flowchart LR
 
 ## What's next
 
-See [`docs/roadmap.md`](docs/roadmap.md): more green flags, a
+See [`docs/roadmap.md`](docs/roadmap.md): more green flags (a named team), a
 "this flag was wrong" button to tune the weights, and an optional AI second opinion shown next to the
 rules.
 
