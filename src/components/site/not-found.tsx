@@ -12,7 +12,7 @@ export function NotFound() {
 			<img src="/brand/ghost-128.png" alt="" width={64} height={64} className="mx-auto mb-6 size-16" />
 			<Eyebrow>Error 404</Eyebrow>
 			<h1 className="mt-4 text-balance font-display font-semibold text-4xl tracking-tight md:text-5xl">
-				This page is a ghost
+				Page not found
 			</h1>
 			<p className="mx-auto mt-4 max-w-md text-muted-foreground leading-relaxed">
 				Nothing lives at this address. It may be mistyped, or the page may have moved.

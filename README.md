@@ -12,8 +12,8 @@ for anyone who wants to check a posting before they publish it.
 
 **Try it live at [ghostjobs.mprathi.com](https://ghostjobs.mprathi.com)**, or run it locally in 60 seconds with the commands [below](#run-it-in-60-seconds). The
 "Try a sample" buttons load three made-up postings (healthy, mixed, likely ghost job). Nothing you
-paste leaves your browser unless you save a check, and then only the result is kept: **Save and
-share** gives a link (`/c/<id>`) anyone can open for 90 days.
+paste leaves your browser unless you save a check, and then only the result (and the company name, if
+you gave one) is kept. **Save and share** gives a link (`/c/<id>`) anyone can open for 90 days.
 
 ## Why I built this
 
@@ -27,18 +27,19 @@ project turns them into a fast, explainable check: a score you can act on, and a
 point of it that you can agree or disagree with.
 
 It speaks to **technical program and product roles in trust and safety, risk and fraud, and
-marketplace quality**: turning fuzzy judgment into explicit, weighted rules; explainability over
-black-box scores; input validation; and privacy by design.
+marketplace quality**. The work is the same as in those roles: turning judgment calls into explicit,
+weighted rules, explaining every score instead of hiding it in a model, checking input before it is
+used, and keeping private text private by default.
 
 ## What I decided
 
 | Decision                                                                                      | Why                                                                                                                                   | Trade-off                                                                                                               |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| **Rules, not a model**                                                                        | Each sign is a small tested function. Free to run, the same answer every time, and easy to explain.                                   | Rules only catch patterns someone wrote down. An AI second opinion is on the roadmap as an addition, not a replacement. |
-| **Every flag carries its reason**                                                             | A bare number asks for blind trust. "It has been up for 95 days, and most roles close within a month or two" can be checked.          | More text to read, and reasons must stay honest as the rules change.                                                    |
+| **Rules instead of a model**                                                                  | Each sign is a small tested function. Free to run, the same answer every time, and easy to explain.                                   | Rules only catch patterns someone wrote down. An AI second opinion is on the roadmap as an addition, not a replacement. |
+| **Every flag carries its reason**                                                             | A bare number asks for blind trust. "It has been up for 95 days" can be checked against the date posted.                              | More text to read, and reasons must stay honest as the rules change.                                                    |
 | **Score = red weights minus green weights, kept to 0–100** (0–29 low, 30–59 medium, 60+ high) | Anyone can check the arithmetic by adding the numbers next to each flag.                                                              | Weights are judgment calls, not fitted to outcome data; flags are treated as independent.                               |
 | **Green flags weigh less than the strongest red ones**                                        | Signs of a real opening (a named manager, interview steps, a start date) should soften a score, not hide a stale talent-pool posting. | Four green rules (−10 each), but together they take at most 30 points off.                                              |
-| **Runs in the browser, stores nothing**                                                       | People paste postings they may be applying to. Keeping the text on their machine is the simplest privacy promise to keep.             | Sharing needs a server; see the next row.                                                                               |
+| **Scoring runs in the browser**                                                               | People paste postings they may be applying to. Keeping the text on their machine is the simplest privacy promise to keep.             | Sharing needs a server; see the next row.                                                                               |
 | **Saved checks keep the result, not the posting**                                             | A shared link should show what the rules said, so the server scores the posting again itself and stores only the result (D14).        | The posting is sent to the server when saving (then dropped). Links expire after 90 days; a cap of 1,000 saves a day.   |
 | **Synthetic samples only**                                                                    | Labelling a real company's posting a "ghost job" would accuse a real employer.                                                        | The samples are tidier than real postings.                                                                              |
 
@@ -63,19 +64,20 @@ Each decision is written up in [`docs/decisions.md`](docs/decisions.md).
   talent-pool wording, and "founded 25 years ago" no longer counts as years of experience. Postings
   that don't look like English get a warning, because the rules only read English.
 - **Saved checks:** a result can be saved to Cloudflare D1 and shared by link. The server scores
-  the posting again, stores only the result under a random 12-character id, and refuses more than 5
+  the posting again, stores the result (never the posting text) under a random 12-character id, and refuses more than 5
   saves a minute per visitor or 1,000 a day overall, so the free tier can't be used up. Database
   tests run on a real local D1, including "the posting text is never stored" and "an expired check
   is not found".
-- **Quality:** 62 unit tests (every rule has a test that fires it and one that doesn't), 18
-  browser tests with Playwright that click through the samples, copying a result, editing after a
-  check, saving a check and opening its link in a fresh browser, the explainer, the error message
-  and phone width, and check accessibility with axe in light and dark mode. Lint (Biome), strict types and a production build run in `bun run check`.
+- **Quality:** 62 unit tests (every rule has a test that fires it and one that doesn't) and 18
+  browser tests with Playwright. The browser tests click through the samples, copying a result,
+  editing after a check, saving a check and opening its link in a fresh browser, the explainer, the
+  error message and phone width, and they check accessibility with axe in light and dark mode.
+  `bun run check` runs lint (Biome), strict type checks, the unit tests and a production build.
 
 <img src="docs/img/healthy-dark.png" alt="The synthetic healthy sample in dark mode: 0 out of 100, low risk, no red flags, and four signs of a real opening" width="70%">
 
-The weights and thresholds are my judgment, not measured from real hiring outcomes; the score is a
-hint, not a verdict.
+The weights and thresholds are my judgment, not measured from real hiring outcomes. A high score
+means a posting shows warning signs; it does not prove the job is fake.
 
 ## Tech stack
 
@@ -100,7 +102,7 @@ Other commands: `bun run check` (lint, types, unit tests, production build) and 
 ```mermaid
 flowchart LR
     F["Form<br/>text, date posted,<br/>times reposted, company"] -->|"zod: PostingInput"| P["Posting<br/>checked"]
-    P --> R["9 red + 3 green rules<br/>each returns a flag<br/>or nothing"]
+    P --> R["9 red + 4 green rules<br/>each returns a flag<br/>or nothing"]
     R --> FL["Flags<br/>weight + reason,<br/>heaviest first"]
     FL --> S["Score<br/>red minus green,<br/>kept to 0–100"]
     S --> B["Band<br/>low / medium / high"]

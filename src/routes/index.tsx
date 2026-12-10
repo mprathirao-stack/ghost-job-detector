@@ -101,7 +101,7 @@ function Home() {
 				<div className="max-w-3xl">
 					<Eyebrow>Ghost Job Detector</Eyebrow>
 					<h1 className="mt-4 text-balance font-display font-semibold text-4xl leading-[1.05] tracking-tight md:text-6xl">
-						Is this job really open?
+						Check a job posting for signs of a ghost job
 					</h1>
 					<p className="mt-5 max-w-2xl text-lg text-muted-foreground leading-relaxed">
 						Paste a job posting and get a ghost-job risk score, with a plain-English reason behind every red
@@ -212,7 +212,8 @@ function Home() {
 									{RED_RULE_COUNT} rules look for the common signs of a ghost job: an old or reposted listing,
 									no pay range, no location, "talent pool" wording, a hidden employer, filler instead of
 									duties, very little detail, and requirements that contradict each other. Signs of a real
-									opening (who you'd report to, the interview steps, a start date) take points off.
+									opening (who you'd report to, the interview steps, a start date, a requisition number) take
+									points off.
 								</p>
 							</div>
 						)}

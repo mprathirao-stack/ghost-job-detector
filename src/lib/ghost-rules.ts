@@ -81,7 +81,7 @@ const stalePosting: Rule = ({ postedOn }, today) => {
 	if (days < 30) return null;
 	return {
 		id: "stale-posting",
-		reason: `It has been up for ${days} days. Most real roles are filled or closed within a month or two; postings left open this long are often kept up to collect résumés.`,
+		reason: `It has been up for ${days} days. Many roles are filled or closed within a month or two, and a posting left open this long may be kept up to collect résumés.`,
 		title: "Posted a long time ago",
 		weight: days >= 60 ? 25 : 10,
 	};
@@ -91,7 +91,7 @@ const reposted: Rule = ({ timesReposted }) => {
 	if (!timesReposted) return null;
 	return {
 		id: "reposted",
-		reason: `You've seen it reposted ${timesReposted} time${timesReposted === 1 ? "" : "s"}. Reposting the same role keeps it near the top of job boards without anyone being hired.`,
+		reason: `You've seen it reposted ${timesReposted} time${timesReposted === 1 ? "" : "s"}. Reposting the same role can keep it near the top of job boards even when nobody is being hired.`,
 		title: "Reposted",
 		weight: timesReposted >= 3 ? 20 : 10,
 	};
@@ -142,7 +142,7 @@ const evergreenWording: Rule = ({ text }) => {
 	if (found.length === 0) return null;
 	return {
 		id: "evergreen-wording",
-		reason: `It says "${found.join('", "')}". That wording means the company is collecting applications for later, not hiring for an open seat now.`,
+		reason: `It says "${found.join('", "')}". That wording suggests the company is collecting applications for later rather than hiring for an open seat now.`,
 		title: "Collecting résumés for later",
 		weight: 25,
 	};
@@ -194,7 +194,7 @@ const noLocation: Rule = ({ text }) => {
 	return {
 		id: "no-location",
 		reason:
-			"It doesn't say where the job is or whether it's remote, hybrid or on-site. A real opening has a real seat somewhere.",
+			"It doesn't say where the job is or whether it's remote, hybrid or on-site. A real opening usually says where the person will work, even if the answer is remote.",
 		title: "No location",
 		weight: 10,
 	};
@@ -258,7 +258,7 @@ const namedManager: Rule = ({ text }) => {
 	const quote = `${match[0]}${rest?.[0] ?? ""}`.replace(/\s+(?:of|for|and|&)$/, "");
 	return {
 		id: "named-manager",
-		reason: `It says who the role reports to ("${quote}"). A real opening has a real manager waiting for someone.`,
+		reason: `It says who the role reports to ("${quote}"). Naming the manager suggests a team is waiting for this hire.`,
 		title: "Says who you'd report to",
 		weight: 10,
 	};
@@ -321,7 +321,7 @@ const requisitionNumber: Rule = ({ text }) => {
 	if (!match) return null;
 	return {
 		id: "requisition-number",
-		reason: `It gives a requisition number ("${match[0]}"). That id comes from the employer's hiring system, where an opening is approved before it is posted.`,
+		reason: `It gives a requisition number ("${match[0]}"). That id comes from the employer's hiring system, where an opening is usually approved before it is posted.`,
 		title: "Gives a requisition number",
 		weight: 10,
 	};

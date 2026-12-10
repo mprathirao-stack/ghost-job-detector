@@ -45,7 +45,7 @@ test("an unknown or malformed id shows the 404 page", async ({ page }) => {
 	for (const id of ["abcdefghjkmn", "not-an-id"]) {
 		const response = await page.goto(`/c/${id}`);
 		expect(response?.status()).toBe(404);
-		await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page is a ghost");
+		await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
 	}
 });
 

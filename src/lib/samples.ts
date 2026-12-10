@@ -58,7 +58,7 @@ comfort reading SQL and API documentation; a habit of writing things down; good 
 when to ship a small version first.
 
 We offer a competitive salary, health and dental cover, a home-office budget and paid time off.
-We are an equal opportunity employer and welcomes applicants from every background.`;
+We are an equal opportunity employer and welcome applicants from every background.`;
 
 /** The texts above are wrapped for reading here; join each paragraph back into one line. */
 function unwrap(text: string): string {

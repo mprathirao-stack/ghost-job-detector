@@ -25,7 +25,7 @@ Every number below comes from this repository's code and tests. The sample posti
 
 ## LinkedIn "Featured" blurb
 
-> **Ghost Job Detector: is this job really open?**
+> **Ghost Job Detector**
 > Some postings stay up for months, get reposted, or collect résumés for "future opportunities".
 > I built a checker that scores a pasted posting from 0 to 100 and explains every red flag in plain
 > English, so you can decide in seconds whether it's worth an application. Thirteen transparent rules,

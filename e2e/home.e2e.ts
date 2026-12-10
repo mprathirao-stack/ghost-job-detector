@@ -3,7 +3,9 @@ import { expect, test } from "@playwright/test";
 
 test("the home page shows the checker", async ({ page }) => {
 	await page.goto("/");
-	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Is this job really open?");
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+		"Check a job posting for signs of a ghost job",
+	);
 });
 
 test("the ghost-job sample scores high, with a reason for each flag", async ({ page }) => {
@@ -62,8 +64,8 @@ test("editing the posting marks the result out of date until it is checked again
 	await expect(copy).toBeEnabled();
 
 	const score = page.getByText("Ghost-job risk", { exact: true });
+	await page.getByLabel("Job posting").press("End"); // any scroll to the caret happens before measuring
 	const before = await score.boundingBox();
-	await page.getByLabel("Job posting").press("End");
 	await page.getByLabel("Job posting").pressSequentially(" Pay: $90,000 a year.");
 	await expect(note).toBeVisible();
 	await expect(copy).toBeDisabled();
@@ -123,7 +125,7 @@ test("the theme button reaches dark mode", async ({ page }) => {
 
 test("an unknown address shows the not-found page", async ({ page }) => {
 	await page.goto("/no-such-page");
-	await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page is a ghost");
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
 	await page.getByRole("link", { name: "Back to the home page" }).click();
 	await expect(page).toHaveURL("/");
 });

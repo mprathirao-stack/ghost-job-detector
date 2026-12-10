@@ -22,6 +22,6 @@ export function resultAsText(result: GhostResult, url: string): string {
 		lines.push("", "Signs of a real opening:");
 		for (const flag of result.greenFlags) lines.push(`−${flag.weight} ${flag.title}: ${flag.reason}`);
 	}
-	lines.push("", `A hint, not a verdict. Checked with ${url}`);
+	lines.push("", `The score shows warning signs; it does not prove the job is fake. Checked with ${url}`);
 	return lines.join("\n");
 }

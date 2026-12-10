@@ -103,8 +103,8 @@ export function ResultCard({ result, outOfDate }: { result: GhostResult; outOfDa
 
 				<div className="mt-6 flex flex-wrap items-center justify-between gap-3">
 					<p className="text-muted-foreground text-xs">
-						A score is a hint, not a verdict: red flags add their weight, green flags take theirs off (30 at
-						most), and the total stays between 0 and 100.
+						Red flags add their weight, green flags take theirs off (30 at most), and the total stays between
+						0 and 100. The score shows warning signs; it does not prove the job is fake.
 					</p>
 					<Button
 						type="button"
