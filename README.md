@@ -26,11 +26,6 @@ The warning signs are well known, but checking each posting by hand is slow and 
 project turns them into a fast, explainable check: a score you can act on, and a reason for every
 point of it that you can agree or disagree with.
 
-It speaks to **technical program and product roles in trust and safety, risk and fraud, and
-marketplace quality**. The work is the same as in those roles: turning judgment calls into explicit,
-weighted rules, explaining every score instead of hiding it in a model, checking input before it is
-used, and keeping private text private by default.
-
 ## What I decided
 
 | Decision                                                                                      | Why                                                                                                                                   | Trade-off                                                                                                               |
@@ -137,7 +132,6 @@ rules.
 - [`docs/one-pager.md`](docs/one-pager.md): the problem, users, success metrics and scope
 - [`docs/decisions.md`](docs/decisions.md): the decision log
 - [`docs/roadmap.md`](docs/roadmap.md): milestones
-- [`docs/resume-and-linkedin.md`](docs/resume-and-linkedin.md): résumé bullet and LinkedIn blurb
 
 ## License
 
