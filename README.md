@@ -26,7 +26,6 @@ The warning signs are well known, but checking each posting by hand is slow and 
 project turns them into a fast, explainable check: a score you can act on, and a reason for every
 point of it that you can agree or disagree with.
 
-
 ## What I decided
 
 | Decision                                                                                      | Why                                                                                                                                   | Trade-off                                                                                                               |
