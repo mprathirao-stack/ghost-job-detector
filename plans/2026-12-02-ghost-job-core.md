@@ -28,7 +28,7 @@ Not now: AI scoring, fetching a posting from a URL, accounts, browser extension.
 4. [x] Home page: replace the starter landing copy with the real pitch, a "Check a posting" button
        and recent checks; remove the starter notes demo — done when: the home e2e test is updated and
        passes. (Recent checks wait for step 2.)
-5. [x] README for recruiters (what, why, decisions, run it in 60 seconds) and `docs/` one-pager +
+5. [x] README (what, why, decisions, run it in 60 seconds) and `docs/` one-pager +
        decision log — done when: it reads well and has no private info.
 
 ## Later
